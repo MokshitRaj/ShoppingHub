@@ -27,6 +27,7 @@ const paymentLabels = {
   debit_card: 'Debit Card',
   upi: 'UPI',
   net_banking: 'Net Banking',
+  cod: 'Cash on Delivery',
 };
 
 const stages = ['Confirmed', 'Processing', 'Shipped', 'Delivered'];
@@ -240,7 +241,7 @@ function OrderStatus() {
                       </div>
                       <div>
                         <div className="spec-label">Payment</div>
-                        <div className="spec-value" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div className="spec-value" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           {paymentLabels[order.paymentMethod] || order.paymentMethod}
                           {order.paymentStatus === 'Paid' && (
                             <span className="status-pill" style={{ background: 'var(--success-soft)', color: '#15803d' }}>
@@ -248,7 +249,18 @@ function OrderStatus() {
                               Paid
                             </span>
                           )}
+                          {order.paymentStatus === 'Pay on Delivery' && (
+                            <span className="status-pill" style={{ background: '#fff4e0', color: '#b45309' }}>
+                              <span className="status-dot" style={{ background: '#f59e0b' }} />
+                              Pay on Delivery
+                            </span>
+                          )}
                         </div>
+                        {order.paymentInstrument && (
+                          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>
+                            {order.paymentInstrument}
+                          </div>
+                        )}
                       </div>
                     </div>
 

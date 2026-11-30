@@ -16,6 +16,7 @@ const paymentLabels = {
   debit_card: 'Debit Card',
   upi: 'UPI',
   net_banking: 'Net Banking',
+  cod: 'Cash on Delivery',
 };
 
 function OrderConfirmation() {
@@ -151,7 +152,18 @@ function OrderConfirmation() {
                       Paid Online
                     </span>
                   )}
+                  {order.paymentStatus === 'Pay on Delivery' && (
+                    <span className="status-pill" style={{ background: '#fff4e0', color: '#b45309' }}>
+                      <span className="status-dot" style={{ background: '#f59e0b' }} />
+                      Pay on Delivery
+                    </span>
+                  )}
                 </div>
+                {order.paymentInstrument && (
+                  <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>
+                    {order.paymentInstrument}
+                  </div>
+                )}
               </div>
             </div>
 
