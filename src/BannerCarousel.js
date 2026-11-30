@@ -1,32 +1,33 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRightIcon } from "./Icons";
 
 const slides = [
   {
     tag: "Summer Sale",
     title: "Summer Fashion Collection",
-    subtitle: "Cozy Feels, Cool Looks.",
+    subtitle: "Cozy feels, cool looks — new drops every week.",
     price: "Starting at ₹99",
     emoji: "👗",
-    bg: "linear-gradient(135deg, #1a6b4a 0%, #2db87e 100%)",
+    bg: "linear-gradient(125deg, #0f3d33 0%, #12855f 55%, #1fb585 100%)",
     link: "/category/clothes",
   },
   {
     tag: "Electronics",
-    title: "Wireless Earbuds",
-    subtitle: "Pure Sound, Zero Wires.",
+    title: "Wireless Audio Fest",
+    subtitle: "Pure sound, zero wires. Top brands, lowest prices.",
     price: "From ₹799",
     emoji: "🎧",
-    bg: "linear-gradient(135deg, #1a3a8b 0%, #3a7bd5 100%)",
+    bg: "linear-gradient(125deg, #16266b 0%, #1d4ed8 55%, #3b82f6 100%)",
     link: "/category/electronics",
   },
   {
     tag: "Smartphones",
     title: "Mega Mobile Sale",
-    subtitle: "Up to 40% OFF",
+    subtitle: "Up to 40% OFF on best-selling smartphones.",
     price: "From ₹4,999",
     emoji: "📱",
-    bg: "linear-gradient(135deg, #7b1a1a 0%, #d44444 100%)",
+    bg: "linear-gradient(125deg, #6e1f0e 0%, #b8390c 55%, #ee7a2b 100%)",
     link: "/category/smartphone",
   },
 ];
@@ -34,151 +35,76 @@ const slides = [
 export default function BannerCarousel() {
   const navigate = useNavigate();
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (paused) return undefined;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
-    }, 3000);
+    }, 4500);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   const slide = slides[current];
 
-  const nextSlide = () => {
-    setCurrent((prev) => (prev + 1) % slides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
-  };
+  const nextSlide = () => setCurrent((prev) => (prev + 1) % slides.length);
+  const prevSlide = () => setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
 
   return (
-    <div style={{ width: "100%", fontFamily: "sans-serif" }}>
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "300px",
-          borderRadius: "20px",
-          overflow: "hidden",
-          background: slide.bg,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 40px",
-          color: "#fff",
-          transition: "0.5s",
-        }}
-      >
-        {/* LEFT CONTENT */}
-        <div style={{ cursor: 'pointer' }} onClick={() => navigate(slide.link)}>
-          <div
-            style={{
-              fontSize: "12px",
-              fontWeight: "200",
-              opacity: 0.8,
-              marginBottom: "8px",
-            }}
-          >
-            {slide.tag}
-          </div>
-
-          <h1 style={{ fontSize: "30px", margin: "0 0 10px" }}>
-            {slide.title}
-          </h1>
-
-          <p style={{ opacity: 0.8, marginBottom: "15px" }}>
-            {slide.subtitle}
-          </p>
-
-          <div
-            style={{
-              display: "inline-block",
-              padding: "8px 20px",
-              background: "rgba(0,0,0,0.2)",
-              borderRadius: "20px",
-              fontWeight: "bold",
-            }}
-          >
-            {slide.price}
-          </div>
-
-          {/* SHOP NOW BUTTON */}
-          <div
-            style={{
-              marginTop: '15px',
-              display: 'block',
-              padding: '10px 24px',
-              backgroundColor: '#fff',
-              color: '#333',
-              borderRadius: '20px',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              width: 'fit-content',
-            }}
-          >
-            Shop Now →
-          </div>
+    <div
+      className="banner"
+      style={{
+        background: `radial-gradient(circle at 82% 18%, rgba(255,255,255,0.16), transparent 45%), ${slide.bg}`,
+      }}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div style={{ maxWidth: "62%" }}>
+        <span className="banner-eyebrow">{slide.tag}</span>
+        <h2>{slide.title}</h2>
+        <p className="banner-sub">{slide.subtitle}</p>
+        <div>
+          <span className="banner-price" style={{ marginBottom: 18 }}>{slide.price}</span>
         </div>
-
-        {/* RIGHT EMOJI */}
-        <div style={{ fontSize: "90px" }}>
-          {slide.emoji}
-        </div>
-
-        {/* PREV BUTTON */}
-        <button onClick={prevSlide} style={buttonStyle("left")}>
-          ‹
-        </button>
-
-        {/* NEXT BUTTON */}
-        <button onClick={nextSlide} style={buttonStyle("right")}>
-          ›
+        <button
+          type="button"
+          className="banner-cta"
+          onClick={() => navigate(slide.link)}
+        >
+          Shop Now <ArrowRightIcon size={16} />
         </button>
       </div>
 
-      {/* DOTS */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: "8px",
-          transform: "translateY(-50px)",
-        }}
+      <div className="banner-art" aria-hidden="true">{slide.emoji}</div>
+
+      <button
+        type="button"
+        className="banner-nav banner-nav--prev"
+        onClick={prevSlide}
+        aria-label="Previous slide"
       >
-        {slides.map((_, index) => (
+        ‹
+      </button>
+      <button
+        type="button"
+        className="banner-nav banner-nav--next"
+        onClick={nextSlide}
+        aria-label="Next slide"
+      >
+        ›
+      </button>
+
+      <div className="banner-dots" style={{ position: "absolute", bottom: 14, left: 0, right: 0 }}>
+        {slides.map((s, index) => (
           <button
-            key={index}
+            key={s.tag}
+            type="button"
+            className={current === index ? "active" : ""}
             onClick={() => setCurrent(index)}
-            style={{
-              width: current === index ? "20px" : "8px",
-              height: "8px",
-              border: "none",
-              borderRadius: "20px",
-              background: current === index ? "#333" : "#ccc",
-              transition: "0.3s",
-              cursor: "pointer",
-            }}
+            aria-label={`Go to slide ${index + 1}`}
           />
         ))}
       </div>
     </div>
   );
-}
-
-function buttonStyle(side) {
-  return {
-    position: "absolute",
-    top: "50%",
-    [side]: "10px",
-    transform: "translateY(-50%)",
-    width: "35px",
-    height: "35px",
-    borderRadius: "50%",
-    border: "none",
-    background: "rgba(255,255,255,0.25)",
-    color: "#fff",
-    fontSize: "22px",
-    cursor: "pointer",
-  };
 }

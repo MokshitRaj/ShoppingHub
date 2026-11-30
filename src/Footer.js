@@ -1,50 +1,101 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { CartIcon, FacebookIcon, InstagramIcon, TwitterIcon, YoutubeIcon } from './Icons';
 
-const linkStyle = { 
-  textDecoration: 'none',
-  color: '#555',
-  fontSize: '14px'
-};
+const columns = [
+  {
+    title: 'Shop',
+    links: [
+      { label: 'Smartphones', to: '/category/smartphone' },
+      { label: 'Fashion', to: '/category/clothes' },
+      { label: 'Electronics', to: '/category/electronics' },
+      { label: 'Home & Kitchen', to: '/category/kitchen' },
+      { label: 'Sports', to: '/category/sports' },
+      { label: 'All Categories', to: '/categories' },
+    ],
+  },
+  {
+    title: 'Orders & Returns',
+    links: [
+      { label: 'Order Status', to: '/order-status' },
+      { label: 'Return a Product', to: '/returns/123' },
+      { label: 'Shopping Cart', to: '/cart' },
+      { label: 'Sign In / Register', to: '/signin' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About Us', to: '#' },
+      { label: 'Careers', to: '#' },
+      { label: 'Press', to: '#' },
+      { label: 'Policies', to: '#' },
+    ],
+  },
+  {
+    title: 'For Merchants',
+    links: [
+      { label: 'Sell on ShoppingHub', to: '#' },
+      { label: 'Merchant Panel', to: '#' },
+      { label: 'Commission Structure', to: '#' },
+      { label: 'Fulfillment Policy', to: '#' },
+    ],
+  },
+];
+
 function Footer() {
-  return ( 
-    <footer style={{ backgroundColor: ' #fcfbfb', padding: '30px 40px', borderTop: '1px solid #000' }}>
-      <div style={{ display: 'flex', gap: '60px', flexWrap: 'wrap' , justifyContent: 'center' }}>
+  return (
+    <footer className="footer">
+      <div className="footer-top">
         <div>
-          <h4 style={{ fontWeight: 'bold', marginBottom: '12px' }}>ShoppingHUB Central</h4>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, lineHeight: '2' }}>
-            <li><a href="#" style={linkStyle}>Easy Returns & Replacement</a></li>
-            <li><a href="#" style={linkStyle}>Sign In/Register</a></li>
-            <li><a href="#" style={linkStyle}>Our Policies</a></li>
-            <li><a href="#" style={linkStyle}>Our Payment Options</a></li>
-          </ul>
+          <div className="footer-logo">
+            <span className="logo-mark"><CartIcon size={18} /></span>
+            Shopping<span style={{ color: 'var(--accent)' }}>Hub</span>
+          </div>
+          <p className="footer-blurb">
+            Your one-stop marketplace for electronics, fashion, home essentials
+            and more — with fast delivery, secure payments and easy returns.
+          </p>
+          <div className="social-row">
+            <button type="button" aria-label="Facebook"><FacebookIcon size={17} /></button>
+            <button type="button" aria-label="Instagram"><InstagramIcon size={17} /></button>
+            <button type="button" aria-label="X (Twitter)"><TwitterIcon size={15} /></button>
+            <button type="button" aria-label="YouTube"><YoutubeIcon size={17} /></button>
+          </div>
         </div>
-        <div>
-          <h4 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Merchant Central</h4>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, lineHeight: '2' }}>
-            <li><a href="#" style={linkStyle}>Merchant Panel</a></li>
-            <li><a href="#" style={linkStyle}>How To Sell</a></li>
-            <li><a href="#" style={linkStyle}>Commission Structure</a></li>
-            <li><a href="#" style={linkStyle}>Fullfillment Policy</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 style={{ fontWeight: 'bold', marginBottom: '12px', color: '#e01d16' }}>About Us</h4>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, lineHeight: '2' }}>
-            <li><a href="#" style={linkStyle}>History</a></li>
-            <li><a href="#" style={linkStyle}>In the News</a></li>
-            <li><a href="#" style={linkStyle}>Awards</a></li>
-            <li><a href="#" style={linkStyle}>Careers</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 style={{ fontWeight: 'bold', marginBottom: '12px', color: '#e01d16' }}>Contact Us</h4>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, lineHeight: '2' }}>
-            <li><a href="#" style={linkStyle}>Merchant Support</a></li>
-            <li><a href="#" style={linkStyle}>Bulk Orders</a></li>
-          </ul>
+
+        {columns.map((col) => (
+          <div key={col.title}>
+            <h5>{col.title}</h5>
+            <div className="footer-links">
+              {col.links.map((link) =>
+                link.to === '#' ? (
+                  <button key={link.label} type="button" className="footer-link-btn">
+                    {link.label}
+                  </button>
+                ) : (
+                  <Link key={link.label} to={link.to}>{link.label}</Link>
+                )
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="footer-bottom">
+        <div className="footer-bottom-inner">
+          <span>© 2026 ShoppingHub. All rights reserved.</span>
+          <div className="pay-row">
+            <span className="pay-pill">VISA</span>
+            <span className="pay-pill">MASTERCARD</span>
+            <span className="pay-pill">RUPAY</span>
+            <span className="pay-pill">UPI</span>
+            <span className="pay-pill">NET BANKING</span>
+          </div>
         </div>
       </div>
     </footer>
   );
 }
+
 export default Footer;

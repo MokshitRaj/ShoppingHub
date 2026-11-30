@@ -1,5 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import {
+  CheckCircleIcon,
+  InfoIcon,
+  MapPinIcon,
+  CreditCardIcon,
+  TruckIcon,
+  ArrowRightIcon,
+} from './Icons';
+
+const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+
+const paymentLabels = {
+  credit_card: 'Credit Card',
+  debit_card: 'Debit Card',
+  upi: 'UPI',
+  net_banking: 'Net Banking',
+};
 
 function OrderConfirmation() {
   const navigate = useNavigate();
@@ -7,149 +24,182 @@ function OrderConfirmation() {
   const [order, setOrder] = useState(null);
 
   useEffect(() => {
-    // Get order from localStorage
     const orders = JSON.parse(localStorage.getItem('orders')) || [];
-    const foundOrder = orders.find(o => o.orderId == parseInt(orderId));
+    const foundOrder = orders.find((o) => o.orderId === parseInt(orderId, 10));
     setOrder(foundOrder);
   }, [orderId]);
 
   if (!order) {
-    return <h2 style={{ textAlign: 'center', padding: '40px' }}>Order not found!</h2>;
+    return (
+      <main className="page">
+        <div className="container-page">
+          <div className="card-panel empty-state">
+            <h3>Order not found</h3>
+            <p>We could not find this order. It may have been placed in a different session.</p>
+            <Link to="/" className="btn-brand">Continue Shopping</Link>
+          </div>
+        </div>
+      </main>
+    );
   }
 
+  const hasItems = Array.isArray(order.items) && order.items.length > 1;
+
   return (
-    <main style={{ flex: 1, backgroundColor: '#f5f5f5', padding: '40px 20px', minHeight: '150vh' }}>
-      <div style={{
-        backgroundColor: '#fff',
-        borderRadius: '10px',
-        padding: '30px',
-        maxWidth: '800px',
-        margin: '0 auto',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
-      }}>
-        {/* Success Message */}
-        <div style={{
-          backgroundColor: '#e8f5e9',
-          color: '#2e7d32',
-          padding: '20px',
-          borderRadius: '8px',
-          marginBottom: '30px',
-          border: '2px solid #4caf50',
-          textAlign: 'center'
-        }}>
-          <h2 style={{ fontSize: '28px', margin: '0 0 10px 0' }}>✅ Order Placed Successfully!</h2>
-          <p style={{ fontSize: '16px', margin: 0 }}>Thank you for your purchase</p>
+    <main className="page">
+      <div className="container-page" style={{ maxWidth: 820 }}>
+        <div className="card-panel" style={{ overflow: 'hidden' }}>
+          {/* Success hero */}
+          <div className="confirm-hero">
+            <div className="hero-icon"><CheckCircleIcon size={32} /></div>
+            <h1>Order Placed Successfully!</h1>
+            <p>Thank you for shopping with us. A confirmation has been sent to your email.</p>
+            <p style={{ marginTop: 8 }}>
+              Order <span className="confirm-order-id">#{order.orderId}</span>
+            </p>
+          </div>
+
+          {/* Details */}
+          <div style={{ padding: 24 }}>
+            <div className="spec-grid" style={{ marginBottom: 20 }}>
+              <div>
+                <div className="spec-label">Order ID</div>
+                <div className="spec-value">#{order.orderId}</div>
+              </div>
+              <div>
+                <div className="spec-label">Order Date</div>
+                <div className="spec-value">{order.orderDate} at {order.orderTime}</div>
+              </div>
+            </div>
+
+            {/* Items (multi-item orders) */}
+            {hasItems && (
+              <div style={{ marginBottom: 20 }}>
+                <div className="spec-label" style={{ marginBottom: 8 }}>Items</div>
+                {order.items.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      padding: '8px 12px',
+                      background: 'var(--bg)',
+                      borderRadius: 9,
+                      marginBottom: 6,
+                      fontSize: 13.5,
+                    }}
+                  >
+                    <span style={{ fontWeight: 600 }}>
+                      {item.title} <span style={{ color: 'var(--muted)', fontWeight: 500 }}>× {item.qty}</span>
+                    </span>
+                    <b>{formatPrice(item.price * item.qty)}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Single-item orders keep the original fields */}
+            {!hasItems && (
+              <div className="spec-grid" style={{ marginBottom: 20 }}>
+                <div>
+                  <div className="spec-label">Product</div>
+                  <div className="spec-value">{order.productName}</div>
+                </div>
+                <div>
+                  <div className="spec-label">Quantity</div>
+                  <div className="spec-value">{order.quantity}</div>
+                </div>
+              </div>
+            )}
+
+            <div className="spec-grid" style={{ marginBottom: 20 }}>
+              <div>
+                <div className="spec-label">Total Amount</div>
+                <div className="spec-value" style={{ color: 'var(--primary)' }}>
+                  {formatPrice(order.totalPrice)}
+                </div>
+              </div>
+              <div>
+                <div className="spec-label">Status</div>
+                <div className="spec-value" style={{ color: 'var(--success)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <CheckCircleIcon size={15} /> {order.status}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="spec-grid" style={{ marginBottom: 20 }}>
+              <div>
+                <div className="spec-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <MapPinIcon size={12} /> Delivery Address
+                </div>
+                <div className="spec-value" style={{ fontWeight: 500, lineHeight: 1.6 }}>
+                  {order.deliveryAddress}
+                </div>
+              </div>
+              <div>
+                <div className="spec-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <CreditCardIcon size={12} /> Payment
+                </div>
+                <div className="spec-value" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  {paymentLabels[order.paymentMethod] || order.paymentMethod}
+                  {order.paymentStatus === 'Paid' && (
+                    <span className="status-pill" style={{ background: 'var(--success-soft)', color: '#15803d' }}>
+                      <span className="status-dot" style={{ background: '#16a34a' }} />
+                      Paid Online
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="spec-grid">
+              <div>
+                <div className="spec-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <TruckIcon size={12} /> Estimated Delivery
+                </div>
+                <div className="spec-value">{order.estimatedDelivery}</div>
+              </div>
+              {order.transactionId && (
+                <div>
+                  <div className="spec-label">Transaction ID</div>
+                  <div className="spec-value">#{order.transactionId}</div>
+                </div>
+              )}
+            </div>
+
+            {/* Info note */}
+            <div className="alert-info" style={{ marginTop: 20, marginBottom: 0 }}>
+              <InfoIcon size={16} />
+              <span>
+                <strong>What's next?</strong> You can track this order anytime from
+                the Order Status page.
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div style={{ display: 'flex', gap: 12, marginTop: 22, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn-brand btn-lg"
+                style={{ flex: 1 }}
+                onClick={() => navigate('/')}
+              >
+                Continue Shopping
+              </button>
+              <button
+                type="button"
+                className="btn-outline btn-lg"
+                style={{ flex: 1 }}
+                onClick={() => navigate('/order-status')}
+              >
+                View My Orders <ArrowRightIcon size={15} />
+              </button>
+            </div>
+          </div>
         </div>
-
-        {/* Order Details */}
-        <div style={{
-          backgroundColor: '#f9f9f9',
-          padding: '30px',
-          borderRadius: '8px',
-          marginBottom: '30px',
-          border: '1px solid #ddd'
-        }}>
-          <h3 style={{ fontSize: '20px', marginBottom: '20px' }}>📋 Order Details</h3>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Order ID</p>
-              <p style={{ fontSize: '18px', fontWeight: 'bold', margin: 0 }}>{order.orderId}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Order Date</p>
-              <p style={{ fontSize: '18px', fontWeight: 'bold', margin: 0 }}>{order.orderDate}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Product</p>
-              <p style={{ fontSize: '18px', fontWeight: 'bold', margin: 0 }}>{order.productName}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Price</p>
-              <p style={{ fontSize: '18px', fontWeight: 'bold', margin: 0 }}>₹{order.productPrice}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Quantity</p>
-              <p style={{ fontSize: '18px', fontWeight: 'bold', margin: 0 }}>{order.quantity}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Total Amount</p>
-              <p style={{ fontSize: '18px', fontWeight: 'bold', color: '#e01d16', margin: 0 }}>₹{order.totalPrice}</p>
-            </div>
-          </div>
-
-          <hr style={{ margin: '20px 0' }} />
-
-          <div style={{ marginBottom: '20px' }}>
-            <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>📍 Delivery Address</p>
-            <p style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>{order.deliveryAddress}</p>
-          </div>
-
-          <hr style={{ margin: '20px 0' }} />
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>💳 Payment Method</p>
-              <p style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>
-                {order.paymentMethod === 'credit_card' && '💳 Credit Card'}
-                {order.paymentMethod === 'debit_card' && '🏦 Debit Card'}
-                {order.paymentMethod === 'upi' && '📱 UPI'}
-                {order.paymentMethod === 'net_banking' && '🏛️ Net Banking'}
-              </p>
-            </div>
-            <div>
-              <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>Status</p>
-              <p style={{ fontSize: '16px', fontWeight: 'bold', color: '#2e7d32', margin: 0 }}>✅ {order.status}</p>
-            </div>
-          </div>
-
-          <hr style={{ margin: '20px 0' }} />
-
-          <div>
-            <p style={{ fontSize: '14px', color: '#666', margin: '0 0 5px 0' }}>📦 Estimated Delivery</p>
-            <p style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>{order.estimatedDelivery}</p>
-          </div>
-        </div>
-
-        {/* Info Box */}
-        <div style={{
-          backgroundColor: '#fff3cd',
-          padding: '15px',
-          borderRadius: '8px',
-          marginBottom: '30px',
-          border: '1px solid #ffc107'
-        }}>
-          <p style={{ margin: 0, fontSize: '14px' }}>
-            ℹ️ <strong>Order Confirmation:</strong> A confirmation email will be sent to your registered email address.
-          </p>
-        </div>
-
-        {/* Buttons */}
-        <button
-          className="btn btn-success"
-          style={{ 
-            width: '100%', 
-            padding: '16px',
-            marginBottom: '12px', 
-            fontWeight: 'bold', 
-            fontSize: '16px'
-          }}
-          onClick={() => navigate('/')}
-        >
-          🏠 Continue Shopping
-        </button>
-
-        <button
-          className="btn btn-outline-secondary"
-          style={{ 
-            width: '100%', 
-            padding: '16px',
-            fontSize: '16px'
-          }}
-          onClick={() => navigate('/cart')}
-        >
-          📦 View Order History
-        </button>
       </div>
     </main>
   );

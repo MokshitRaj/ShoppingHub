@@ -2,16 +2,26 @@ import React, { useState } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import { useCart } from './CartContext';
-import OrderConfirmation from './OrderConfirmation';
+import {
+  SearchIcon,
+  UserIcon,
+  BellIcon,
+  CartIcon,
+  TruckIcon,
+  RotateIcon,
+  ChevronDownIcon,
+  ZapIcon,
+  XIcon,
+} from './Icons';
 
 const navItems = [
-  { id: 'nav_44', label: 'Smart Phone', brands: ['Apple', 'Samsung', 'Redmi', 'OnePlus'] },
-  { id: 'nav_45', label: 'Clothes', brands: ['Nike', 'Puma', 'Zara', 'H&M'] },
-  { id: 'nav_46', label: 'Kitchen Appliances', brands: ['Philips', 'Prestige', 'Bajaj'] },
-  { id: 'nav_47', label: 'Sports', brands: ['Nike', 'Adidas', 'Puma'] },
-  { id: 'nav_48', label: 'Global Shopping', brands: ['Amazon', 'Alibaba', 'eBay'] },
-  { id: 'nav_49', label: 'Essential', brands: ['Daily Use', 'Groceries', 'Home Care'] },
-  { id: 'nav_50', label: 'Other', brands: ['Accessories', 'Gift Cards'] },
+  { id: 'nav-smartphone', label: 'Smartphones', slug: 'smartphone', brands: ['Apple', 'Samsung', 'Redmi', 'OnePlus'] },
+  { id: 'nav-clothes', label: 'Fashion', slug: 'clothes', brands: ['Nike', 'Puma', "Levi's", 'H&M'] },
+  { id: 'nav-kitchen', label: 'Kitchen Appliances', slug: 'kitchen', brands: ['Philips', 'Prestige', 'Bajaj', 'LG'] },
+  { id: 'nav-sports', label: 'Sports', slug: 'sports', brands: ['Nike', 'Adidas', 'Puma', 'Yonex'] },
+  { id: 'nav-global', label: 'Global Shopping', slug: 'global', brands: ['Amazon', 'Alibaba', 'eBay'] },
+  { id: 'nav-essential', label: 'Essentials', slug: 'essential', brands: ['Daily Use', 'Groceries', 'Home Care'] },
+  { id: 'nav-other', label: 'Others', slug: 'other', brands: ['Accessories', 'Gift Cards'] },
 ];
 
 function Layout() {
@@ -19,156 +29,183 @@ function Layout() {
   const [hovered, setHovered] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showCart, setShowCart] = useState(false);
   const { cartItems } = useCart();
 
-  const handleSearch = () => {
-    
-    if (searchText.trim()) {
-      navigate(`/search/${searchText}`);
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    if (q) {
+      navigate(`/search/${encodeURIComponent(q)}`);
     }
-    
   };
-  
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      {/* Navbar */}
-      <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div className="container-fluid">
-          <a className="navbar-brand" href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
-            ShoppingHUB
-          </a>
-          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="navbarNav">
-            <ul className="navbar-nav me-auto">
-              <li className="nav-item">
-                <Link className="nav-link active" to="/">Home</Link>
-              </li>
-              <li className="nav-item dropdown">
-                <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Offers</a>
-                <ul className="dropdown-menu dropdown-menu-dark">
-                  <li><a className="dropdown-item" href="#">Deal of the Day</a></li>
-                  <li><a className="dropdown-item" href="#">Festival Offers</a></li>
-                  <li><a className="dropdown-item" href="#">Sale</a></li>
-                </ul>
-              </li>
-              <li className="nav-item dropdown">
-  <a
-    className="nav-link dropdown-toggle"
-    href="#"
-    role="button"
-    data-bs-toggle="dropdown"
-  >
-    Return ↩ & Order Status 📦
-  </a>
+    <div className="app-shell">
+      {/* Announcement bar */}
+      <div className="topbar">
+        <div className="topbar-inner">
+          <nav>
+            <span className="topbar-item"><TruckIcon size={14} /> Free delivery on orders over ₹499</span>
+            <span className="topbar-item"><RotateIcon size={14} /> 7-day easy returns</span>
+          </nav>
+          <Link to="/order-status">Track your order</Link>
+        </div>
+      </div>
 
-  <ul className="dropdown-menu">
-    <li>
-      <Link className="dropdown-item" to="/order-status">
-        Order Status 📦
-      </Link>
-    </li>
+      {/* Main header */}
+      <header className="site-header">
+        <div className="header-inner">
+          <Link to="/" className="logo" aria-label="ShoppingHub home">
+            <span className="logo-mark"><CartIcon size={19} /></span>
+            <span>Shopping<span className="logo-accent">Hub</span></span>
+          </Link>
 
-    <li>
-      <Link className="dropdown-item" to="/returns/123">
-        Return Product ↩
-      </Link>
-    </li>
-  </ul>
-</li>
-              <li className="nav-item">
-                <Link className="nav-link" to="/signin">Sign In</Link>
-              </li>
-            </ul>
-            {/* Bell Icon with Notification Dropdown */}
-            <li className="nav-item me-3" style={{ position: 'relative', listStyle: 'none' }}>
-              <span
-                className="nav-link fs-5"
-                style={{ cursor: 'pointer' }}
-                onClick={() => setShowNotifications(!showNotifications)} >
-                🔔
-              </span>
+          <form className="header-search" onSubmit={handleSearch} role="search">
+            <SearchIcon size={17} />
+            <input
+              type="text"
+              placeholder="Search for products, brands and more"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              aria-label="Search products"
+            />
+            <button type="submit">
+              <SearchIcon size={15} /> Search
+            </button>
+          </form>
+
+          <div className="header-actions">
+            <Link to="/signin" className="header-action">
+              <UserIcon size={19} />
+              <span className="action-label">Sign In</span>
+            </Link>
+
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="header-action"
+                aria-label="Notifications"
+                onClick={() => setShowNotifications((v) => !v)}
+              >
+                <BellIcon size={19} />
+                <span className="action-dot" />
+              </button>
               {showNotifications && (
-                <div style={{ position: 'absolute', top: '100%', right: '0', width: '300px', backgroundColor: '#fff', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', zIndex: 999 }}>
-                  <div style={{ padding: '12px 16px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ fontWeight: 'bold', color: '#333', fontSize: '14px' }}>Notifications</span>
+                <div className="dropdown-panel">
+                  <div className="dropdown-head">
+                    Notifications
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      style={{ padding: 0, fontSize: 12 }}
+                      onClick={() => setShowNotifications(false)}
+                      aria-label="Close notifications"
+                    >
+                      <XIcon size={13} />
+                    </button>
                   </div>
-                  <div style={{ padding: '40px', textAlign: 'center', color: '#999', fontSize: '13px' }}>
-                    No notifications yet
+                  <div className="dropdown-body">
+                    You're all caught up.
+                    <br />
+                    New deals and order updates will appear here.
                   </div>
                 </div>
               )}
-            </li>
-            <li className="nav-item me-3">
-  <Link className="nav-link fs-4" to="/cart" style={{ position: 'relative' }}>
-    🛒
-    {cartItems.length > 0 && (
-      <span style={{
-        position: 'absolute',
-        top: '-5px',
-        right: '-8px',
-        backgroundColor: 'red',
-        color: 'white',
-        borderRadius: '50%',
-        padding: '1px 5px',
-        fontSize: '11px',
-        fontWeight: 'bold'
-      }}>
-        {cartItems.length}
-      </span>
-    )}
-  </Link>
-</li>
-<form className="d-flex" onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
-  <input
-    className="form-control me-2"
-    type="search"
-    placeholder="Search"
-    value={searchText}
-    onChange={(e) => setSearchText(e.target.value)}/>
-  <button className="btn btn-outline-success" type="submit">Search</button>
-</form>
+            </div>
+
+            <Link to="/cart" className="header-action">
+              <CartIcon size={19} />
+              <span className="action-label">Cart</span>
+              {cartItems.length > 0 && (
+                <span className="cart-badge">{cartItems.length}</span>
+              )}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Category bar */}
+      <nav className="cat-bar" aria-label="Product categories">
+        <div className="cat-inner">
+          {navItems.map((item) => (
+            <div
+              key={item.id}
+              className="cat-item"
+              onMouseEnter={() => setHovered(item.id)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <button
+                type="button"
+                className="cat-link"
+                onClick={() => navigate(`/category/${item.slug}`)}
+              >
+                {item.label}
+                <ChevronDownIcon />
+              </button>
+              {hovered === item.id && (
+                <div className="cat-dropdown">
+                  {item.brands.map((brand) => (
+                    <a
+                      key={brand}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setHovered(null);
+                        navigate(`/search/${encodeURIComponent(brand)}`);
+                      }}
+                      href={`/search/${encodeURIComponent(brand)}`}
+                    >
+                      {brand}
+                      <span style={{ fontSize: 11, color: 'var(--faint)' }}>{'›'}</span>
+                    </a>
+                  ))}
+                  <div className="cat-sep" />
+                  <a
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setHovered(null);
+                      navigate(`/category/${item.slug}`);
+                    }}
+                    href={`/category/${item.slug}`}
+                    style={{ fontWeight: 700 }}
+                  >
+                    View all
+                    <span style={{ fontSize: 11 }}>{'›'}</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          ))}
+
+          <div
+            className="cat-item"
+            onMouseEnter={() => setHovered('offers')}
+            onMouseLeave={() => setHovered(null)}
+          >
+            <button
+              type="button"
+              className="cat-link"
+              style={{ color: 'var(--accent-dark)' }}
+              onClick={() => navigate('/')}
+            >
+              <ZapIcon size={15} /> Offers
+              <ChevronDownIcon />
+            </button>
+            {hovered === 'offers' && (
+              <div className="cat-dropdown">
+                <Link to="/#deals" onClick={() => setHovered(null)}>Deal of the Day</Link>
+                <Link to="/#offers" onClick={() => setHovered(null)}>Festival Offers</Link>
+                <Link to="/#sale" onClick={() => setHovered(null)}>Sale</Link>
+              </div>
+            )}
           </div>
         </div>
       </nav>
-      {/* Category Bar with Dropdown */}
-      <div style={{ backgroundColor: '#3c81c5', width: '100%' }}>
-        <ul style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', listStyle: 'none', gap: '20px', padding: '10px 20px', margin: '0' }}>
-          {navItems.map((item) => (
-            <li key={item.id}
-              style={{ position: 'relative' }}
-              onMouseEnter={() => setHovered(item.id)}
-              onMouseLeave={() => setHovered(null)}>
-              <span
-                onClick={() => navigate(`/category/${item.label.toLowerCase().replace(/ /g, '')}`)}
-                style={{ color: '#fff', fontWeight: '500', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                {item.label} ▾
-              </span>
-              {hovered === item.id && (
-                <div style={{ position: 'absolute', top: '100%', left: '0', backgroundColor: '#fff', borderRadius: '6px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', minWidth: '150px', zIndex: 999 }}>
-                  {item.brands.map((brand, i) => (
-                    <div key={i}
-                      style={{ padding: '10px 16px', fontSize: '13px', color: '#333', cursor: 'pointer', borderBottom: i < item.brands.length - 1 ? '1px solid #eee' : 'none' }}
-                      onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f0f4f8'}
-                      onMouseLeave={e => e.currentTarget.style.backgroundColor = '#fff'}>
-                      {brand}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
 
-      {/* Page Content */}
-<div style={{ flex: 1, overflowY: 'auto' }}>
+      {/* Page content */}
+      <div className="page">
         <Outlet />
       </div>
 
-      {/* Footer OUTSIDE the scrollable div */}
       <Footer />
     </div>
   );

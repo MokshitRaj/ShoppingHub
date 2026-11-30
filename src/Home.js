@@ -1,121 +1,141 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import ProductCard from './productcard';
 import BannerCarousel from './BannerCarousel';
 import VerticalTicker from './VerticalTicker';
 import { products } from './products';
+import { ArrowRightIcon, TruckIcon, RotateIcon, LockIcon, HeadphonesIcon } from './Icons';
 
-const clothingProducts = [
-  { id: 1, title: 'Shirt', price: 449, originalPrice: 2399, discount: 81, brand: 'MACGROW', size: 'S, M, L, XL', color: 'White', material: 'Cotton', rating: 4.2, description: 'Comfortable cotton shirt perfect for daily wear.' },
-  { id: 2, title: 'Cargos', price: 619, originalPrice: 2499, discount: 75, brand: 'PRJ STYLE', size: '28, 30, 32, 34', color: 'Black', material: 'Denim', rating: 4.0, description: 'Stylish cargo pants with multiple pockets.' },
-  { id: 3, title: 'Hoodie', price: 399, originalPrice: 999, discount: 60, brand: 'HIT SQUARE', size: 'S, M, L, XL', color: 'Blue', material: 'Fleece', rating: 4.5, description: 'Warm and cozy hoodie for winter season.' },
-  { id: 10, title: 'Jacket', price: 799, originalPrice: 2999, discount: 73, brand: 'ROADSTER', size: 'S, M, L, XL', color: 'Black', material: 'Polyester', rating: 4.3, description: 'Stylish jacket perfect for winters and casual outings.' },
-  { id: 11, title: 'Jeans', price: 549, originalPrice: 1999, discount: 72, brand: 'LEVIS', size: '28, 30, 32, 34', color: 'Blue', material: 'Denim', rating: 4.4, description: 'Classic blue denim jeans with slim fit design.' },
+function SectionHead({ title, sub, linkTo }) {
+  return (
+    <div className="section-head">
+      <div>
+        <h2 className="section-title">{title}</h2>
+        {sub && <p className="section-sub">{sub}</p>}
+      </div>
+      {linkTo && (
+        <Link className="section-link" to={linkTo}>
+          View all <ArrowRightIcon size={15} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+const trustItems = [
+  { Icon: TruckIcon, title: 'Free & Fast Delivery', sub: 'On all orders over ₹499' },
+  { Icon: LockIcon, title: '100% Secure Payments', sub: 'Cards, UPI & net banking' },
+  { Icon: RotateIcon, title: 'Easy 7-Day Returns', sub: 'No-questions-asked policy' },
+  { Icon: HeadphonesIcon, title: '24×7 Customer Support', sub: 'We are always here to help' },
 ];
-
-const electronicsProducts = [
-  { id: 4, title: 'Headphone', price: 999, originalPrice: 3990, discount: 75, brand: 'boAt', size: 'One Size', color: 'Black', material: 'Plastic', rating: 4.3, description: 'Wireless headphone with 20hr battery life.' },
-  { id: 5, title: 'Phone', price: 7499, originalPrice: 9999, discount: 25, brand: 'Redmi', size: '6.5 inch', color: 'Blue', material: 'Glass', rating: 4.1, description: 'Budget smartphone with 50MP camera.' },
-  { id: 6, title: 'Speaker', price: 899, originalPrice: 2999, discount: 70, brand: 'Portronics', size: 'Small', color: 'Black', material: 'Plastic', rating: 4.4, description: 'Portable bluetooth speaker with deep bass.' },
-  { id: 12, title: 'Smart Watch', price: 1499, originalPrice: 4999, discount: 70, brand: 'boAt', size: 'One Size', color: 'Black', material: 'Plastic', rating: 4.2, description: 'Smart watch with health tracking and notifications.' },
-  { id: 13, title: 'Tablet', price: 12999, originalPrice: 19999, discount: 35, brand: 'Samsung', size: '10 inch', color: 'Grey', material: 'Glass', rating: 4.3, description: 'Android tablet perfect for work and entertainment.' },
-];
-
-const dealProducts = [
-  { id: 7, title: 'Samsung TV', price: 22999, originalPrice: 54900, discount: 58, brand: 'Samsung', size: '43 inch', color: 'Black', material: 'LED', rating: 4.6, description: 'Full HD Smart LED TV with built-in apps.' },
-  { id: 8, title: 'iPhone', price: 79999, originalPrice: 99999, discount: 20, brand: 'Apple', size: '6.1 inch', color: 'Black', material: 'Glass', rating: 4.8, description: 'Latest iPhone with A15 chip and great camera.' },
-  { id: 9, title: 'Laptop', price: 45999, originalPrice: 65999, discount: 30, brand: 'HP', size: '15.6 inch', color: 'Silver', material: 'Aluminium', rating: 4.3, description: 'Fast laptop with i5 processor and 8GB RAM.' },
-  { id: 14, title: 'Air Purifier', price: 8999, originalPrice: 17999, discount: 50, brand: 'Philips', size: 'Medium', color: 'White', material: 'Plastic', rating: 4.5, description: 'HEPA air purifier for clean and fresh indoor air.' },
-  { id: 15, title: 'Microwave', price: 6999, originalPrice: 12999, discount: 46, brand: 'LG', size: '20 Litre', color: 'Black', material: 'Steel', rating: 4.4, description: 'Solo microwave oven perfect for reheating and cooking.' },
-];
-
-const allProducts = [...clothingProducts, ...electronicsProducts, ...dealProducts];
 
 function Home() {
-  const [suggested, setSuggested] = useState(
-    [...allProducts].sort(() => Math.random() - 0.5).slice(0, 6)
+  const location = useLocation();
+
+  // Shuffle suggestions once per visit (stable, no jumping layout)
+  const [suggested] = useState(() =>
+    [...products].sort(() => Math.random() - 0.5).slice(0, 6)
   );
 
+  // Scroll to section anchors (e.g. /#deals from the Offers menu)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSuggested([...allProducts].sort(() => Math.random() - 0.5).slice(0, 6));
-    }, 33000);
-    return () => clearInterval(timer);
-  }, []);
+    if (location.hash) {
+      const el = document.querySelector(location.hash);
+      if (el) {
+        const t = setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 80);
+        return () => clearTimeout(t);
+      }
+    }
+  }, [location]);
+
+  const dealProducts = useMemo(
+    () => [...products].sort((a, b) => b.discount - a.discount).slice(0, 8),
+    []
+  );
+  const clothingProducts = useMemo(
+    () => products.filter((p) => p.category === 'clothes').slice(0, 8),
+    []
+  );
+  const electronicsProducts = useMemo(
+    () => products.filter((p) => p.category === 'electronics').slice(0, 8),
+    []
+  );
+  const smartphoneProducts = useMemo(
+    () => products.filter((p) => p.category === 'smartphone').slice(0, 8),
+    []
+  );
+  const festivalProducts = useMemo(
+    () => [...products].sort((a, b) => b.rating - a.rating).slice(0, 8),
+    []
+  );
+  const saleProducts = useMemo(
+    () => products.filter((p) => (p.category === 'kitchen' || p.category === 'sports')).slice(0, 8),
+    []
+  );
+
+  const sections = [
+    { id: 'deals', title: 'Deal of the Day', sub: 'Biggest discounts, refreshed daily', data: dealProducts, linkTo: '/categories' },
+    { id: 'fashion', title: "Men's Fashion", sub: 'Wardrobe staples from top brands', data: clothingProducts, linkTo: '/category/clothes' },
+    { id: null, title: 'Electronics', sub: 'Gadgets and accessories you will love', data: electronicsProducts, linkTo: '/category/electronics' },
+    { id: null, title: 'Smartphones', sub: 'Latest launches, unbeatable prices', data: smartphoneProducts, linkTo: '/category/smartphone' },
+    { id: 'offers', title: 'Festival Offers', sub: 'Customer favourites, top-rated picks', data: festivalProducts, linkTo: '/categories' },
+    { id: 'sale', title: 'Home, Kitchen & Sports Sale', sub: 'Up to 60% off on everyday essentials', data: saleProducts, linkTo: '/category/kitchen' },
+  ];
 
   return (
-    <main style={{ flex: 1, backgroundColor: '#dde5e7', padding: '30px 20px' }}>
+    <main className="page">
+      <div className="container-page" style={{ maxWidth: 1240 }}>
+        {/* Hero: promo ticker + banner carousel */}
+        <div className="hero-row">
+          <VerticalTicker />
+          <div className="hero-carousel">
+            <BannerCarousel />
+          </div>
+        </div>
 
-      {/* Top section */}
-      <div style={{ display: 'flex', gap: '15px', width: '100%', margin: '0 0 20px 0', alignItems: 'flex-start' }}>
-        <div><VerticalTicker /></div>
-        <div style={{ flex: 1 }}><BannerCarousel /></div>
-        <div style={{ width: '100px' }}></div>
-      </div>
+        {/* Trust strip */}
+        <div className="trust-strip">
+          {trustItems.map(({ Icon, title, sub }) => (
+            <div className="trust-item" key={title}>
+              <div className="trust-icon"><Icon size={22} /></div>
+              <div>
+                <b>{title}</b>
+                <span>{sub}</span>
+              </div>
+            </div>
+          ))}
+        </div>
 
-      {/* Row 1 — Clothing */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '20px', padding: '15px', maxWidth: '1400px', margin: '0 auto 10px auto' }}>
-        <h5 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Men's Clothing</h5>
-        <div style={{ display: 'flex', gap: '100px', justifyContent: 'center' }}>
-          {clothingProducts.map(p => <ProductCard key={p.id} product={p} />)}
+        {/* Product sections */}
+        {sections.map((s, i) => (
+          <section
+            key={s.title}
+            id={s.id}
+            className="card-panel section"
+            style={{ marginTop: 18, scrollMarginTop: 90, ...(i === 0 ? { marginTop: 24 } : {}) }}
+          >
+            <SectionHead title={s.title} sub={s.sub} linkTo={s.linkTo} />
+            <div className="product-grid">
+              {s.data.map((p) => <ProductCard key={p.id} product={p} />)}
+            </div>
+          </section>
+        ))}
+
+        {/* Suggestions */}
+        <section className="card-panel section" style={{ marginTop: 18 }}>
+          <SectionHead title="Suggestions For You" sub="Handpicked based on what shoppers love" />
+          <div className="product-grid">
+            {suggested.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+
+        {/* View all */}
+        <div style={{ textAlign: 'center', marginTop: 24 }}>
+          <Link to="/categories" className="btn-outline btn-lg">
+            Browse All Categories <ArrowRightIcon size={16} />
+          </Link>
         </div>
       </div>
-
-      {/* Row 2 — Electronics */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '20px', padding: '15px', maxWidth: '1400px', margin: '0 auto 10px auto' }}>
-        <h5 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Electronics</h5>
-        <div style={{ display: 'flex', gap: '100px', justifyContent: 'center' }}>
-          {electronicsProducts.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </div>
-
-      {/* Row 3 — Deals */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '20px', padding: '15px', maxWidth: '1400px', margin: '0 auto 15px auto' }}>
-        <h5 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Deal of the Day</h5>
-        <div style={{ display: 'flex', gap: '100px', justifyContent: 'center' }}>
-          {dealProducts.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </div>
-
-      {/* Row 4 — Daily Offers */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '20px', padding: '15px', maxWidth: '1400px', margin: '0 auto 15px auto' }}>
-        <h5 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Daily Offers on Products</h5>
-        <div style={{ display: 'flex', gap: '100px', justifyContent: 'center' }}>
-          {dealProducts.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </div>
-
-      {/* Row 5 — Other */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '20px', padding: '15px', maxWidth: '1400px', margin: '0 auto 15px auto' }}>
-        <h5 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Other</h5>
-        <div style={{ display: 'flex', gap: '100px', justifyContent: 'center' }}>
-          {dealProducts.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </div>
-
-      {/* Suggestions */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '20px', padding: '15px', maxWidth: '1400px', margin: '0 auto 15px auto' }}>
-        <h5 style={{ fontWeight: 'bold', marginBottom: '12px' }}>Suggestions For You</h5>
-        <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          {suggested.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </div>
-    {/* View All Button */}
-<div style={{ textAlign: 'center', margin: '10px 0 20px 0' }}>
-  <button
-    style={{
-      padding: '10px 30px',
-      border: '1px solid #3c81c5',
-      borderRadius: '20px',
-      backgroundColor: '#fff',
-      color: '#3c81c5',
-      cursor: 'pointer',
-      fontSize: '19px',
-      fontWeight: '550',
-    }}
-  >
-    View All ⇩
-  </button>
-</div>
     </main>
   );
 }

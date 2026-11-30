@@ -1,105 +1,112 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CartIcon, ArrowLeftIcon } from './Icons';
 
 function SignIn() {
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    navigate('/');
+  };
 
   return (
-    <main style={{ backgroundColor: '#accaf3', padding: '40px 20px', minHeight:'100%' }}>
-      <div style={{
-        backgroundColor: '#fff',
-        borderRadius: '10px',
-        padding: '30px',
-        maxWidth: '400px',
-        margin: '0 auto',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
-      }}>
-        {/* Toggle Login / Register */}
-        <div style={{ display: 'flex', marginBottom: '20px' }}>
-          <button
-            onClick={() => setIsLogin(true)}
-            style={{
-              flex: 1,
-              padding: '10px',
-              backgroundColor: isLogin ? '#3c81c5' : '#f5f5f5',
-              color: isLogin ? '#fff' : '#333',
-              border: 'none',
-              borderRadius: '6px 0 0 6px',
-              cursor: 'pointer',
-              fontWeight: 'bold'
-            }}
-          >
-            Sign In
-          </button>
-          <button
-            onClick={() => setIsLogin(false)}
-            style={{
-              flex: 1,
-              padding: '10px',
-              backgroundColor: !isLogin ? '#3c81c5' : '#f5f5f5',
-              color: !isLogin ? '#fff' : '#333',
-              border: 'none',
-              borderRadius: '0 6px 6px 0',
-              cursor: 'pointer',
-              fontWeight: 'bold'
-            }}
-          >
-            Register
-          </button>
-        </div>
-        <h4 style={{ textAlign: 'center', marginBottom: '20px' }}>
-          {isLogin ? 'Welcome To ShoppingHUB' : 'Create Account'}
-        </h4>
-        {/* Name field — only for Register */}
-        {!isLogin && (
-          <div style={{ marginBottom: '15px' }}>
-            <label style={{ fontSize: '14px', color: '#555' }}>Full Name</label>
-            <input
-              type="text"
-              placeholder="Enter your name"
-              className="form-control"
-              style={{ marginTop: '5px' }}
-            />
-          </div>
-        )}
-        {/* Email */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ fontSize: '14px', color: '#555' }}>Email</label>
-          <input
-            type="email"
-            placeholder="Enter your email"
-            className="form-control"
-            style={{ marginTop: '5px' }}
-          />
-        </div>
-        {/* Password */}
-        <div style={{ marginBottom: '20px' }}>
-          <label style={{ fontSize: '14px', color: '#555' }}>Password</label>
-          <input
-            type="password"
-            placeholder="Enter your password"
-            className="form-control"
-            style={{ marginTop: '5px' }}
-          />
-        </div>
-        {/* Submit Button */}
-        <button
-          className="btn btn-primary"
-          style={{ width: '100%', padding: '10px', fontWeight: 'bold' }}
-          onClick={() => navigate('/')}
-        >
-          {isLogin ? 'Sign In' : 'Register'}
-        </button>
+    <main className="page">
+      <div className="container-page" style={{ maxWidth: 900 }}>
+        <div className="auth-wrap">
+          <div className="card-panel auth-card">
+            <div className="auth-brand">
+              <div className="logo-mark"><CartIcon size={24} /></div>
+              <h1>{isLogin ? 'Welcome back' : 'Create your account'}</h1>
+              <p>
+                {isLogin
+                  ? 'Sign in to continue shopping on ShoppingHub'
+                  : 'Join ShoppingHub — it only takes a minute'}
+              </p>
+            </div>
 
-        {/* Back Button */}
-        <button
-          className="btn btn-outline-secondary"
-          style={{ width: '100%', padding: '10px', marginTop: '10px' }}
-          onClick={() => navigate('/')}
-        >
-          ← Back to Home
-        </button>
+            {/* Toggle */}
+            <div className="tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isLogin}
+                className={isLogin ? 'active' : ''}
+                onClick={() => setIsLogin(true)}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isLogin}
+                className={!isLogin ? 'active' : ''}
+                onClick={() => setIsLogin(false)}
+              >
+                Register
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              {/* Name — only for register */}
+              {!isLogin && (
+                <div className="field">
+                  <label className="field-label" htmlFor="fullName">Full name</label>
+                  <input
+                    id="fullName"
+                    type="text"
+                    className="input"
+                    placeholder="Enter your full name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
+                </div>
+              )}
+
+              <div className="field">
+                <label className="field-label" htmlFor="email">Email address</label>
+                <input
+                  id="email"
+                  type="email"
+                  className="input"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="password">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  className="input"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+
+              <button type="submit" className="btn-brand btn-lg btn-block" style={{ marginTop: 6 }}>
+                {isLogin ? 'Sign In' : 'Create Account'}
+              </button>
+            </form>
+
+            <div style={{ textAlign: 'center', marginTop: 18 }}>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => navigate('/')}
+              >
+                <ArrowLeftIcon size={14} /> Back to home
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   );

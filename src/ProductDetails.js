@@ -1,137 +1,203 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { products } from './products';
+import ProductMedia, { categoryThemes } from './ProductMedia';
 import { useCart } from './CartContext';
+import {
+  StarIcon,
+  TagIcon,
+  CheckIcon,
+  TruckIcon,
+  ShieldIcon,
+  MapPinIcon,
+} from './Icons';
 
+const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
 function ProductDetails() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const { id } = useParams();
   const [pincode, setPincode] = useState('');
   const [pinMsg, setPinMsg] = useState('');
+  const [pinOk, setPinOk] = useState(null);
   const { addToCart } = useCart();
 
-  const product = products.find(p => p.id == parseInt(id));
-  if (!product) return <h2 style={{ textAlign: 'center', padding: '40px' }}>Product not found!</h2>;
+  const product = products.find((p) => p.id === parseInt(id, 10));
+
+  if (!product) {
+    return (
+      <main className="page">
+        <div className="container-page">
+          <div className="card-panel empty-state">
+            <h3>Product not found</h3>
+            <p>The product you are looking for is unavailable.</p>
+            <Link to="/" className="btn-brand">Continue Shopping</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const theme = categoryThemes[product.category] || categoryThemes.other;
 
   const checkPincode = () => {
-    if (pincode.length == 6) {
-      setPinMsg('✅ Delivery available in 2-5 days');
+    if (pincode.length === 6) {
+      setPinOk(true);
+      setPinMsg('Delivery available — arrives in 2–5 days');
     } else {
-      setPinMsg('❌ Enter valid 6 digit pincode');
+      setPinOk(false);
+      setPinMsg('Please enter a valid 6-digit pincode');
     }
   };
-  
+
   return (
-    <main style={{ flex: 1, backgroundColor: '#f0f4f8', padding: '20px' }}>
-      <div style={{ maxWidth: '1500px', margin: '0 auto' }}>
+    <main className="page">
+      <div className="container-page" style={{ maxWidth: 1200 }}>
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span className="crumb-sep">/</span>
+          <Link to={`/category/${product.category}`}>{theme.label}</Link>
+          <span className="crumb-sep">/</span>
+          <span className="crumb-current">{product.title}</span>
+        </nav>
 
-        {/* Top Card */}
-        <div style={{ backgroundColor: '#fff', borderRadius: '10px', padding: '24px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
+        {/* Main product card */}
+        <div className="card-panel pd-grid">
+          <ProductMedia product={product} variant="detail" />
 
-            {/* Image */}
-            <div style={{ width: '350px', height: '350px', backgroundColor: '#f5f5f5', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999', border: '1px solid #ddd', flexShrink: 0 }}>
-              NO IMAGES ⚠️ 
+          <div>
+            <span className="pd-brand">{product.brand}</span>
+            <h1 className="pd-title">{product.title}</h1>
+
+            <div className="pd-rating-row">
+              <span className="rating-pill">{product.rating} <StarIcon size={10} /></span>
+              <span className="pd-reviews">
+                {Number(product.reviews).toLocaleString('en-IN')} ratings
+              </span>
             </div>
 
-            {/* Details */}
-            <div style={{ flex: 1 }}>
-              <h2 style={{ fontSize: '20px', marginBottom: '4px' }}>{product.title}</h2>
-              <p style={{ color: '#4a90d9', fontSize: '13px', marginBottom: '4px' }}>{product.brand}</p>
+            {/* Price */}
+            <div className="pd-price-row">
+              <span className="pd-price">{formatPrice(product.price)}</span>
+              <span className="pd-mrp">{formatPrice(product.originalPrice)}</span>
+              <span className="pd-off">{product.discount}% OFF</span>
+            </div>
+            <p className="pd-tax">Inclusive of all taxes</p>
 
-              {/* Price */}
-              <div style={{ marginBottom: '12px' }}>
-                <span style={{ fontSize: '26px', fontWeight: 'bold' }}>₹{product.price} </span>
-                <span style={{ textDecoration: 'line-through', color: '#999' }}>₹{product.originalPrice} </span>
-                <span style={{ color: 'green', fontWeight: 'bold' }}>{product.discount}% OFF</span>
-                <p style={{ color: '#777', fontSize: '12px', marginTop: '2px' }}>Inclusive of all taxes</p>
-              </div>
+            {/* Stock / delivery highlights */}
+            <div className="pd-info-list">
+              <div className="pd-info-item"><CheckIcon size={17} /> {product.stock}</div>
+              <div className="pd-info-item"><TruckIcon size={17} /> {product.delivery}</div>
+              <div className="pd-info-item"><ShieldIcon size={17} /> {product.warranty}</div>
+            </div>
 
-              {/* Info */}
-              <p style={{ fontSize: '13px', marginBottom: '4px' }}>📦 Size: {product.size}</p>
-              <p style={{ fontSize: '13px', marginBottom: '4px' }}>🎨 Color: {product.color}</p>
-              <p style={{ fontSize: '13px', marginBottom: '12px' }}>🛡️ Warranty: {product.warranty}</p>
-              <p style={{ fontSize: '13px', color: 'green', marginBottom: '12px' }}>✅ {product.stock}</p>
+            {/* Offers */}
+            <div className="offer-box">
+              <div className="offer-box-title"><TagIcon size={15} /> Available offers</div>
+              <ul className="offer-list">
+                <li><TagIcon size={13} /> <span><b>Bank Offer</b> 10% off on HDFC Bank Credit Cards, up to ₹1,500 on orders of ₹5,000 and above</span></li>
+                <li><TagIcon size={13} /> <span><b>UPI Offer</b> Flat ₹200 cashback on your first UPI transaction</span></li>
+                <li><TagIcon size={13} /> <span><b>No Cost EMI</b> Available on select cards, from ₹{Math.max(199, Math.round(product.price / 12)).toLocaleString('en-IN')}/month</span></li>
+              </ul>
+            </div>
 
-              {/* Pincode */}
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
+            {/* Pincode check */}
+            <div>
+              <label className="field-label" htmlFor="pincode">Check delivery</label>
+              <div className="pincode-row">
                 <input
+                  id="pincode"
                   type="text"
-                  placeholder="Enter pincode"
+                  inputMode="numeric"
+                  className="input"
+                  placeholder="Enter 6-digit pincode"
                   value={pincode}
                   maxLength={6}
                   onChange={(e) => setPincode(e.target.value)}
-                  style={{ padding: '8px', border: '1px solid #ddd', borderRadius: '6px', fontSize: '13px', width: '160px' }}
                 />
-                <button onClick={checkPincode} style={{ padding: '8px 14px', border: '1px solid #4a90d9', borderRadius: '6px', color: '#4a90d9', backgroundColor: '#fff', cursor: 'pointer' }}>
-                  Check
+                <button type="button" className="btn-outline" onClick={checkPincode}>
+                  <MapPinIcon size={15} /> Check
                 </button>
               </div>
-              {pinMsg && <p style={{ fontSize: '12px', marginBottom: '12px' }}>{pinMsg}</p>}
+              {pinMsg && (
+                <p className="field-hint" style={{ color: pinOk ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
+                  {pinOk ? '✓ ' : '✕ '}{pinMsg}
+                </p>
+              )}
+            </div>
 
-              {/* Delivery */}
-              <p style={{ fontSize: '13px', color: 'green', marginBottom: '16px' }}>🚚 {product.delivery}</p>
-
-              {/* Buttons */}
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button
-                  onClick={() => addToCart(product)}
-                  style={{ flex: 1, padding: '10px', border: '2px solid #f0a500', borderRadius: '6px', backgroundColor: '#fff', color: '#f0a500', fontWeight: 'bold', cursor: 'pointer' }}>
-                  ADD TO CART
-                </button>
-
-                <button 
-                  onClick={() => navigate(`/checkout/${id}`)}
-                  style={{ flex: 1, padding: '10px', border: 'none', borderRadius: '6px', backgroundColor: '#f0a500', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}>
-                  BUY NOW
-                </button>
-              </div>
+            {/* Actions */}
+            <div className="pd-actions">
+              <button
+                type="button"
+                className="btn-outline-accent btn-lg"
+                onClick={() => addToCart(product)}
+              >
+                Add to Cart
+              </button>
+              <button
+                type="button"
+                className="btn-accent btn-lg"
+                onClick={() => navigate(`/checkout/${product.id}`)}
+              >
+                Buy Now
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Description Card */}
-        <div style={{ backgroundColor: '#fff', borderRadius: '10px', padding: '24px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)', marginBottom: '16px' }}>
-          <h4 style={{ marginBottom: '10px' }}>Product Description</h4>
-          <p style={{ fontSize: '14px', color: '#555', lineHeight: '1.8' }}>{product.description}</p>
+        {/* Description */}
+        <div className="card-panel section" style={{ marginTop: 18 }}>
+          <div className="section-head" style={{ marginBottom: 10 }}>
+            <h2 className="section-title">Product Description</h2>
+          </div>
+          <p style={{ fontSize: 14, color: 'var(--text-soft)', lineHeight: 1.8 }}>
+            {product.description}
+          </p>
         </div>
 
-        {/* Features Card */}
-        <div style={{ backgroundColor: '#fff', borderRadius: '10px', padding: '24px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)', marginBottom: '16px' }}>
-          <h4 style={{ marginBottom: '10px' }}>Key Features</h4>
-          <ul style={{ paddingLeft: '20px', fontSize: '14px', color: '#555', lineHeight: '2' }}>
-            {product.features.map((f, i) => <li key={i}>{f}</li>)}
-          </ul>
+        {/* Features */}
+        <div className="card-panel section" style={{ marginTop: 18 }}>
+          <div className="section-head" style={{ marginBottom: 12 }}>
+            <h2 className="section-title">Key Features</h2>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+            {product.features.map((f) => (
+              <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 13.5, color: 'var(--text-soft)' }}>
+                <span style={{ color: 'var(--success)' }}><CheckIcon size={16} /></span> {f}
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Product Details Table */}
-        <div style={{ backgroundColor: '#fff', borderRadius: '10px', padding: '24px', boxShadow: '0 2px 6px rgba(0,0,0,0.1)', marginBottom: '16px' }}>
-          <h4 style={{ marginBottom: '10px' }}>Product Details</h4>
-          <table style={{ width: '100%', fontSize: '14px', borderCollapse: 'collapse' }}>
-            <tbody>
-              {[
-                ['Brand', product.brand],
-                ['Size', product.size],
-                ['Color', product.color],
-                ['Material', product.material],
-                ['Rating', product.rating + ' ⭐'],
-                ['Total Reviews', product.reviews],
-                ['Warranty', product.warranty],
-                ['Delivery', product.delivery],
-                ['Stock', product.stock],
-              ].map(([key, val]) => (
-                <tr key={key} style={{ borderBottom: '1px solid #eee' }}>
-                  <td style={{ padding: '10px', color: '#888', width: '160px' }}>{key}</td>
-                  <td style={{ padding: '10px', color: '#333' }}>{val}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {/* Specifications */}
+        <div className="card-panel section" style={{ marginTop: 18 }}>
+          <div className="section-head" style={{ marginBottom: 14 }}>
+            <h2 className="section-title">Specifications</h2>
+          </div>
+          <div className="spec-grid">
+            {[
+              ['Brand', product.brand],
+              ['Category', theme.label],
+              ['Size', product.size],
+              ['Color', product.color],
+              ['Material', product.material],
+              ['Rating', `${product.rating} / 5`],
+              ['Reviews', Number(product.reviews).toLocaleString('en-IN')],
+              ['Warranty', product.warranty],
+              ['Delivery', product.delivery],
+              ['Availability', product.stock],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <div className="spec-label">{label}</div>
+                <div className="spec-value">{value}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </main>
   );
 }
 
-export default ProductDetails;  
+export default ProductDetails;

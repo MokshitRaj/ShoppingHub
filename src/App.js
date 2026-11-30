@@ -1,7 +1,6 @@
 import React from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import './index.css';
 import Layout from './Layout';
 import Home from './Home';
 import ProductDetails from './ProductDetails';
@@ -12,7 +11,7 @@ import Cart from './Cart';
 import Checkout from './Checkout';
 import OrderConfirmation from './OrderConfirmation';
 import OrderStatus from './OrderStatus';
-import Return from './Return'; 
+import Return from './Return';
 import { CartProvider } from './CartContext';
 
 function App() {
