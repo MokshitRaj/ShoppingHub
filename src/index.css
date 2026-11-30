@@ -1625,3 +1625,201 @@ textarea.input { resize: vertical; }
 @media (max-width: 560px) {
   .card-row { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Cool-factor upgrades
+   ========================================================================== */
+
+/* Branded scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: #b9c6d4;
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: #8fa5bb; }
+
+/* Banner art gently floats */
+.banner-art { animation: floatY 4.5s ease-in-out infinite; }
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* Smooth entrance for page blocks */
+.hero-row,
+.trust-strip,
+.cat-quick,
+.card-panel.section {
+  animation: rise 0.45s ease-out both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Product media zoom on card hover */
+.p-media svg { transition: transform 0.28s ease; }
+.p-card:hover .p-media svg { transform: scale(1.12); }
+
+/* Live deal countdown chip */
+.countdown-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--navy-900);
+  color: #fff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.countdown-chip b {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 2px 8px;
+  color: var(--accent);
+}
+
+/* Promo code chip — click to copy */
+.promo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px dashed var(--accent);
+  background: #fffdf4;
+  color: var(--accent-dark);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.promo-chip:hover { background: #fff6dd; transform: translateY(-1px); }
+.promo-chip.copied { border-style: solid; color: var(--success); border-color: var(--success); background: var(--success-soft); }
+
+/* Category quick-nav strip */
+.cat-quick { padding: 14px 16px; margin-top: 18px; }
+
+.cat-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.cat-strip::-webkit-scrollbar { display: none; }
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 16px 6px 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.cat-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #cfd9e6;
+  color: var(--text);
+}
+
+.cat-chip-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cat-chip-icon svg { width: 18px; height: 18px; }
+
+/* Back-to-top floating button */
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--navy-900);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease, visibility 0.25s;
+  z-index: 90;
+}
+
+.back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-to-top:hover { background: var(--primary); }
+
+/* Footer newsletter */
+.news-box { display: flex; gap: 8px; margin-top: 12px; }
+
+.news-box input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.news-box input::placeholder { color: #7e8fa3; }
+.news-box input:focus { border-color: var(--accent); }
+
+.news-box button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.news-box button:hover { background: var(--accent-dark); color: #fff; }
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .banner-art,
+  .hero-row,
+  .trust-strip,
+  .cat-quick,
+  .card-panel.section { animation: none; }
+}

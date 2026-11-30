@@ -48,6 +48,7 @@ export const ChevronDownIcon = (p) => (<Svg {...p} size={p.size || 16}><path d="
 export const ChevronRightIcon = (p) => (<Svg {...p} size={p.size || 16}><path d="m9 6 6 6-6 6" /></Svg>);
 export const ArrowRightIcon = (p) => (<Svg {...p}><path d="M4 12h16" /><path d="m13 5 7 7-7 7" /></Svg>);
 export const ArrowLeftIcon = (p) => (<Svg {...p}><path d="M20 12H4" /><path d="m11 5-7 7 7 7" /></Svg>);
+export const ArrowUpIcon = (p) => (<Svg {...p}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></Svg>);
 
 export const MapPinIcon = (p) => (
   <Svg {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Svg>

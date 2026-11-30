@@ -62,6 +62,19 @@ function Footer() {
             <button type="button" aria-label="X (Twitter)"><TwitterIcon size={15} /></button>
             <button type="button" aria-label="YouTube"><YoutubeIcon size={17} /></button>
           </div>
+          <div style={{ marginTop: 24 }}>
+            <h5>Stay in the loop</h5>
+            <p style={{ fontSize: 12.5, color: '#93a2b5', lineHeight: 1.6 }}>
+              Deals, new drops and early access — straight to your inbox.
+            </p>
+            <form
+              className="news-box"
+              onSubmit={(e) => e.preventDefault()}
+            >
+              <input type="email" placeholder="Enter your email" aria-label="Email address" />
+              <button type="submit">Subscribe</button>
+            </form>
+          </div>
         </div>
 
         {columns.map((col) => (

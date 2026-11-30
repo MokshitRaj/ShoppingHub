@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import { useCart } from './CartContext';
@@ -12,6 +12,7 @@ import {
   ChevronDownIcon,
   ZapIcon,
   XIcon,
+  ArrowUpIcon,
 } from './Icons';
 
 const navItems = [
@@ -29,7 +30,16 @@ function Layout() {
   const [hovered, setHovered] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showTop, setShowTop] = useState(false);
   const { cartItems } = useCart();
+
+  // Show the floating "back to top" button after scrolling a bit
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -205,6 +215,16 @@ function Layout() {
       <div className="page">
         <Outlet />
       </div>
+
+      {/* Floating back-to-top */}
+      <button
+        type="button"
+        className={`back-to-top${showTop ? ' visible' : ''}`}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Back to top"
+      >
+        <ArrowUpIcon size={20} />
+      </button>
 
       <Footer />
     </div>
