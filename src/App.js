@@ -17,7 +17,7 @@ import { CartProvider } from './CartContext';
 function App() {
   return (
     <CartProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={process.env.PUBLIC_URL || undefined}>
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
