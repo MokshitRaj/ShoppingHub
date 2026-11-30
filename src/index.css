@@ -1963,3 +1963,136 @@ textarea.input { resize: vertical; }
 .gw-actions button { flex: 1; }
 
 .gw-redirect { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+/* --------------------------------------------------------------------------
+   UPI: app tiles + simulated approval pad
+   -------------------------------------------------------------------------- */
+
+.upi-apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+}
+
+.upi-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.upi-app:hover { border-color: var(--border-strong); }
+
+.upi-app.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  box-shadow: var(--shadow-sm);
+}
+
+.upi-app-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* Approval screen (inside the gateway modal) */
+.upi-approve {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-top: 8px;
+}
+
+.upi-approve-head {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.upi-approve-amount { font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+
+.upi-approve-to { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+
+.pin-dots {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin: 14px 0;
+}
+
+.pin-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.7px solid var(--border-strong);
+  background: #fff;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.pin-dot.filled { background: var(--navy-900); border-color: var(--navy-900); }
+
+.upi-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 66px);
+  gap: 8px;
+  justify-content: center;
+}
+
+.upi-key {
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.12s ease;
+}
+
+.upi-key:hover { background: #eef1f6; }
+.upi-key.muted { border: none; background: none; cursor: default; }
+
+.upi-approve-actions { display: flex; gap: 10px; margin-top: 16px; }
+.upi-approve-actions button { flex: 1; }
+
+.btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  border: 1.5px solid #f0b9b9;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-danger-outline:hover { background: var(--danger-soft); border-color: var(--danger); }
+
+@media (max-width: 480px) {
+  .upi-keypad { grid-template-columns: repeat(3, 76px); }
+}

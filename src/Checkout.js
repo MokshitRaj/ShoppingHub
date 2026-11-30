@@ -32,9 +32,18 @@ const banks = [
   'Kotak Mahindra Bank',
 ];
 
-/* Demo gateway rules — cards/UPI IDs that simulate a declined payment */
+/* Popular UPI apps — picking one pre-fills a demo UPI ID */
+const upiApps = [
+  { id: 'gpay', name: 'Google Pay', color: '#1a73e8', letter: 'G', demoId: 'rahul@okhdfcbank' },
+  { id: 'phonepe', name: 'PhonePe', color: '#5f259f', letter: 'P', demoId: 'rahul@ybl' },
+  { id: 'paytm', name: 'Paytm', color: '#009fe3', letter: 'P', demoId: 'rahul@paytm' },
+  { id: 'other', name: 'Any UPI App', color: '#64748b', letter: 'U', demoId: 'rahul@upi' },
+];
+
+/* Demo gateway rules — values that simulate a declined payment */
 const DECLINE_CARD = '4000000000000002';
 const DECLINE_UPI = 'fail@upi';
+const WRONG_UPI_PIN = '0000';
 
 function Checkout() {
   const navigate = useNavigate();
@@ -50,9 +59,12 @@ function Checkout() {
   // Online payment fields
   const [card, setCard] = useState({ number: '', name: '', expiry: '', cvv: '' });
   const [upiId, setUpiId] = useState('');
+  const [upiApp, setUpiApp] = useState(null);
   const [bank, setBank] = useState('');
 
-  // Gateway modal: { phase: 'auth' | 'processing' | 'success' | 'failed', instrument, reason, txnId }
+  // Gateway modal:
+  // { phase: 'auth' | 'processing' | 'upi-approve' | 'success' | 'failed',
+  //   instrument, reason, txnId, pin, processingText }
   const [gateway, setGateway] = useState(null);
 
   // Cart mode (id === 'cart') or single-product mode
@@ -62,6 +74,7 @@ function Checkout() {
   const methodLabel =
     paymentOptions.find((o) => o.value === paymentMethod)?.label || '';
   const isCard = paymentMethod === 'credit_card' || paymentMethod === 'debit_card';
+  const isUpi = paymentMethod === 'upi';
   const isCod = paymentMethod === 'cod';
 
   const items = isCartMode ? cartItems : singleProduct ? [{ ...singleProduct, qty: 1 }] : [];
@@ -92,6 +105,11 @@ function Checkout() {
     setCard((c) => ({ ...c, cvv: value.replace(/\D/g, '').slice(0, 4) }));
   };
 
+  const selectUpiApp = (app) => {
+    setUpiApp(app);
+    setUpiId(app.demoId);
+  };
+
   /* ---------- validation ---------- */
   const validateDetails = () => {
     if (!address.trim()) return 'Please enter your delivery address.';
@@ -111,8 +129,8 @@ function Checkout() {
       }
       if (card.cvv.length < 3) return 'Enter the 3-digit CVV from the back of your card.';
     }
-    if (paymentMethod === 'upi' && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim())) {
-      return 'Enter a valid UPI ID (e.g. name@okbank).';
+    if (isUpi && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim())) {
+      return 'Enter a valid UPI ID (e.g. name@okbank) or pick an app above.';
     }
     if (paymentMethod === 'net_banking' && !bank) {
       return 'Please select your bank.';
@@ -123,7 +141,7 @@ function Checkout() {
   /* ---------- payment plumbing ---------- */
   const paymentInstrument = () => {
     if (isCard) return `${methodLabel} •••• ${card.number.replace(/\s/g, '').slice(-4)}`;
-    if (paymentMethod === 'upi') return `UPI · ${upiId.trim()}`;
+    if (isUpi) return `UPI · ${upiId.trim()}${upiApp ? ` (${upiApp.name})` : ''}`;
     if (paymentMethod === 'net_banking') return `Net Banking · ${bank}`;
     return 'Cash on Delivery';
   };
@@ -174,40 +192,80 @@ function Checkout() {
     navigate(`/order-confirmation/${order.orderId}`, { state: { order } });
   };
 
-  /* Decide success/failure using the demo gateway rules */
-  const evaluatePayment = () => {
-    if (isCard && card.number.replace(/\s/g, '') === DECLINE_CARD) {
-      return { failed: true, reason: 'Your card was declined by the issuing bank. Please try a different card.' };
-    }
-    if (paymentMethod === 'upi' && upiId.trim().toLowerCase() === DECLINE_UPI) {
-      return { failed: true, reason: 'The UPI collect request was rejected. Please try again or use another method.' };
-    }
-    return { failed: false, reason: '' };
+  const succeedPayment = (instrument) => {
+    const txnId = `TXN${Math.floor(Math.random() * 900000000 + 100000000)}`;
+    setGateway((g) => (g ? { ...g, phase: 'success', txnId } : g));
+    logPaymentAttempt('Success', { txnId, instrument });
+    setTimeout(() => {
+      finalizeOrder({ paymentStatus: 'Paid', transactionId: txnId, instrument });
+    }, 1800);
   };
 
+  const failPayment = (reason, instrument) => {
+    setGateway((g) => (g ? { ...g, phase: 'failed', reason } : g));
+    logPaymentAttempt('Failed', { reason, instrument });
+  };
+
+  /* ---------- UPI approval pad ---------- */
+  const pressDigit = (d) =>
+    setGateway((g) =>
+      g && g.phase === 'upi-approve' && g.pin.length < 4 ? { ...g, pin: g.pin + d } : g
+    );
+
+  const pressBackspace = () =>
+    setGateway((g) => (g && g.phase === 'upi-approve' ? { ...g, pin: g.pin.slice(0, -1) } : g));
+
+  const handleUpiApprove = () => {
+    if (!gateway || gateway.pin.length !== 4) return;
+    const instrument = gateway.instrument;
+    setGateway((g) => ({ ...g, phase: 'processing', processingText: 'Verifying your UPI PIN…' }));
+    setTimeout(() => {
+      if (gateway.pin === WRONG_UPI_PIN) {
+        failPayment('Incorrect UPI PIN. Please try again — or use another payment method.', instrument);
+      } else {
+        succeedPayment(instrument);
+      }
+    }, 1400);
+  };
+
+  const handleUpiDecline = () => {
+    if (!gateway) return;
+    failPayment('You declined the collect request in your UPI app.', gateway.instrument);
+  };
+
+  /* ---------- start payment ---------- */
   const handlePayNow = () => {
     const err = validatePayment();
     setErrors(err);
     if (err) return;
 
     const instrument = paymentInstrument();
-    setGateway({ phase: 'auth', instrument, reason: '', txnId: null });
+    setGateway({
+      phase: 'auth',
+      instrument,
+      reason: '',
+      txnId: null,
+      pin: '',
+      processingText: 'Processing payment… do not close this window',
+    });
 
-    // Authenticate → process → resolve
     setTimeout(() => {
+      if (isUpi && upiId.trim().toLowerCase() === DECLINE_UPI) {
+        failPayment('The UPI collect request was rejected by the payer. Please check the UPI ID and try again.', instrument);
+        return;
+      }
+      if (isUpi) {
+        // Hand over to the simulated UPI app approval screen — wait for the user
+        setGateway((g) => (g ? { ...g, phase: 'upi-approve' } : g));
+        return;
+      }
+      // Cards / net banking resolve automatically
       setGateway((g) => (g ? { ...g, phase: 'processing' } : g));
       setTimeout(() => {
-        const result = evaluatePayment();
-        if (result.failed) {
-          setGateway((g) => (g ? { ...g, phase: 'failed', reason: result.reason } : g));
-          logPaymentAttempt('Failed', { reason: result.reason, instrument });
+        if (isCard && card.number.replace(/\s/g, '') === DECLINE_CARD) {
+          failPayment('Your card was declined by the issuing bank. Please try a different card.', instrument);
         } else {
-          const txnId = `TXN${Math.floor(Math.random() * 900000000 + 100000000)}`;
-          setGateway((g) => (g ? { ...g, phase: 'success', txnId } : g));
-          logPaymentAttempt('Success', { txnId, instrument });
-          setTimeout(() => {
-            finalizeOrder({ paymentStatus: 'Paid', transactionId: txnId, instrument });
-          }, 1800);
+          succeedPayment(instrument);
         }
       }, 1500);
     }, 1000);
@@ -430,20 +488,38 @@ function Checkout() {
                     </div>
                   )}
 
-                  {paymentMethod === 'upi' && (
+                  {isUpi && (
                     <div className="pay-fields">
+                      <div>
+                        <label className="field-label">Pay using your favourite UPI app</label>
+                        <div className="upi-apps">
+                          {upiApps.map((app) => (
+                            <button
+                              key={app.id}
+                              type="button"
+                              className={`upi-app${upiApp?.id === app.id ? ' selected' : ''}`}
+                              onClick={() => selectUpiApp(app)}
+                            >
+                              <span className="upi-app-icon" style={{ background: app.color }}>
+                                {app.letter}
+                              </span>
+                              {app.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       <div>
                         <label className="field-label" htmlFor="upiId">UPI ID</label>
                         <input
                           id="upiId"
                           className="input"
-                          placeholder="name@okbank"
+                          placeholder="name@okbank — or pick an app above"
                           value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
+                          onChange={(e) => { setUpiId(e.target.value); setUpiApp(null); }}
                         />
                         <span className="field-hint">
-                          You will receive a collect request in your UPI app.
-                          Demo tip: <b>fail@upi</b> simulates a rejected request.
+                          A collect request will be sent to this ID — approve it in the next window.
+                          Demo: any PIN works · <b>0000</b> simulates a wrong PIN · <b>fail@upi</b> auto-rejects.
                         </span>
                       </div>
                     </div>
@@ -578,8 +654,67 @@ function Checkout() {
                 <div className="gw-spinner" />
                 <p className="gw-status-text">
                   {gateway.phase === 'auth'
-                    ? 'Authenticating with your bank…'
-                    : 'Processing payment… do not close this window'}
+                    ? isUpi
+                      ? 'Sending collect request to your UPI app…'
+                      : 'Authenticating with your bank…'
+                    : gateway.processingText || 'Processing payment… do not close this window'}
+                </p>
+              </div>
+            )}
+
+            {/* Simulated UPI app approval screen */}
+            {gateway.phase === 'upi-approve' && (
+              <div className="upi-approve">
+                <p className="upi-approve-head">
+                  {upiApp ? upiApp.name : 'UPI App'} · collect request received
+                </p>
+                <div className="upi-approve-amount">{formatPrice(orderTotal)}</div>
+                <p className="upi-approve-to">
+                  Paying <b>ShoppingHub</b> via <b>{upiId.trim()}</b>
+                </p>
+                <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  Enter your UPI PIN to approve this payment
+                </p>
+
+                <div className="pin-dots" aria-label="UPI PIN">
+                  {[0, 1, 2, 3].map((i) => (
+                    <span key={i} className={`pin-dot${i < gateway.pin.length ? ' filled' : ''}`} />
+                  ))}
+                </div>
+
+                <div className="upi-keypad">
+                  {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+                    <button key={d} type="button" className="upi-key" onClick={() => pressDigit(d)}>
+                      {d}
+                    </button>
+                  ))}
+                  <span className="upi-key muted" />
+                  <button type="button" className="upi-key" onClick={() => pressDigit('0')}>0</button>
+                  <button type="button" className="upi-key" onClick={pressBackspace} aria-label="Delete digit">
+                    ⌫
+                  </button>
+                </div>
+
+                <div className="upi-approve-actions">
+                  <button
+                    type="button"
+                    className="btn-brand"
+                    disabled={gateway.pin.length !== 4}
+                    onClick={handleUpiApprove}
+                  >
+                    <CheckIcon size={15} /> Approve &amp; Pay
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger-outline"
+                    onClick={handleUpiDecline}
+                  >
+                    <XIcon size={14} /> Decline
+                  </button>
+                </div>
+
+                <p className="gw-redirect" style={{ marginTop: 10 }}>
+                  Demo: any 4-digit PIN approves · <b>0000</b> simulates a wrong PIN
                 </p>
               </div>
             )}
