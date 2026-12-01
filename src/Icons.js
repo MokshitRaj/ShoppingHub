@@ -170,6 +170,30 @@ export const BoxIcon = (p) => (
   </Svg>
 );
 
+/* ---------- Brand logo (shopping bag + lightning bolt) ---------- */
+
+export const HubLogoIcon = ({ size = 20, ...props }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    {...props}
+  >
+    {/* bag */}
+    <rect x="5" y="7.5" width="14" height="13" rx="2.6" fill="#ffffff" />
+    <path
+      d="M8.6 7.5 V6.2 a3.4 3.4 0 0 1 6.8 0 v1.3"
+      stroke="#ffffff"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    {/* bolt */}
+    <polygon points="12.5,9.5 7.5,15.5 12,15.5 11.5,19.5 16.5,13.5 12,13.5" fill="#0e1c2e" />
+  </svg>
+);
+
 /* ---------- Social icons ---------- */
 
 export const FacebookIcon = (p) => (
