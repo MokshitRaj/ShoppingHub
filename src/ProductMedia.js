@@ -7,10 +7,11 @@ import {
   BallIcon,
   BoxIcon,
 } from './Icons';
+import { getProductEmoji } from './productImages';
 
 /**
- * Visual theme per product category — used for image placeholders
- * (no product photography available) and category tiles.
+ * Visual theme per product category — used for image tiles
+ * (product art on a tinted background) and category tiles.
  */
 export const categoryThemes = {
   clothes: { Icon: ShirtIcon, bg: 'linear-gradient(135deg,#f5f7ff 0%,#e4e9fb 100%)', color: '#4f46e5', label: 'Fashion' },
@@ -22,20 +23,26 @@ export const categoryThemes = {
 };
 
 /**
- * Tasteful placeholder for product imagery: a soft gradient tile with a
- * category line icon. Variants: card | detail | thumb
+ * Product image tile — large product art (per-product illustration) on a
+ * soft category-tinted gradient. Variants: card | detail | thumb
  */
 function ProductMedia({ product, variant = 'card' }) {
   const theme = categoryThemes[product?.category] || categoryThemes.other;
   const Icon = theme.Icon;
+  const emoji = getProductEmoji(product);
+
   return (
     <div
       className={`p-media p-media--${variant}`}
       style={{ background: theme.bg, color: theme.color }}
       role="img"
-      aria-label={product ? `${product.title} illustration` : 'Product illustration'}
+      aria-label={product ? `${product.title} image` : 'Product image'}
     >
-      <Icon />
+      {emoji ? (
+        <span className="p-media__emoji" aria-hidden="true">{emoji}</span>
+      ) : (
+        <Icon />
+      )}
     </div>
   );
 }
