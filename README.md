@@ -57,6 +57,25 @@ npm run build
 npm run preview   # serves build/ on port 3001 with /api proxied to :4001
 ```
 
+### Temporary public link (share with anyone)
+
+With the API + preview running, expose them through a Cloudflare quick tunnel
+(no account needed):
+
+```bash
+# one-time: download the client
+curl -sL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+chmod +x cloudflared
+
+# start the tunnel and share the printed https://<name>.trycloudflare.com link
+./cloudflared tunnel --url http://localhost:3001
+```
+
+Visitors get the full experience — storefront **and** live backend (orders,
+accounts, payments) served from your machine. The link works while the tunnel
+and servers keep running; the hostname changes on each restart. For a permanent
+static deployment, use the GitHub Pages setup below.
+
 ## API overview
 
 | Method | Endpoint | Description |

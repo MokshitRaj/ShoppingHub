@@ -47,6 +47,13 @@ const server = http.createServer((req, res) => {
 
   /* Strip the GitHub Pages base path */
   if (urlPath.startsWith(BASE_PATH)) urlPath = urlPath.slice(BASE_PATH.length) || '/';
+
+  /* Bare domain → straight into the app (nicer for sharing) */
+  if (urlPath === '/') {
+    res.writeHead(302, { Location: `${BASE_PATH}/` });
+    return res.end();
+  }
+
   if (urlPath.endsWith('/')) urlPath += 'index.html';
 
   let filePath = path.normalize(path.join(root, urlPath));
