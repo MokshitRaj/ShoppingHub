@@ -846,6 +846,14 @@ textarea.input { resize: vertical; }
   filter: drop-shadow(0 10px 14px rgba(14, 28, 46, 0.18));
 }
 
+/* Real product photo */
+.p-media__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .p-media--thumb .p-media__emoji { font-size: 32px; }
 .p-media--card .p-media__emoji { font-size: 58px; }
 .p-media--detail .p-media__emoji { font-size: 140px; }
