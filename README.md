@@ -1,70 +1,87 @@
-# Getting Started with Create React App
+# ShoppingHub 🛍️
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A full-stack demo e-commerce store — professional UI, real checkout flow, and a
+local backend (Express + SQLite) for products, orders, payments, returns, users
+and carts.
 
-## Available Scripts
+![ShoppingHub](public/logo512.png)
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Storefront** — hero banner with clickable product ads, promo ticker, live
+  deal countdown, category quick-nav, 102-product catalog across 6 categories
+- **Product pages** — ratings, offers box, delivery pincode check, specs
+- **Cart** — persists across refreshes (localStorage + server sync)
+- **Checkout** — 2-step flow with a simulated payment gateway:
+  cards (with decline test card), **UPI with an interactive PIN approval pad**,
+  net banking, and cash on delivery
+- **Orders** — dashboard with stats, status filters, search, cancellation and
+  a per-order timeline
+- **Returns** — request a return with reasons and pickup info
+- **Accounts** — real sign-in/registration (bcrypt + JWT), guest checkout
+  supported for everyone else
+- **Design system** — Inter typography, navy + amber brand, custom SVG icons,
+  responsive layouts
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Tech
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Layer | Stack |
+|---|---|
+| Frontend | React 19 (Create React App), React Router 7 |
+| Backend | Node.js, Express, better-sqlite3, jsonwebtoken, bcryptjs |
+| Database | SQLite (`server/data/shoppinghub.db`, auto-created and seeded) |
 
-### `npm test`
+The frontend calls the API first and **falls back to localStorage** when the
+server isn't running — so the deployed static site (GitHub Pages) keeps working
+too.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting started
 
-### `npm run build`
+```bash
+npm install
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# 1) Start the API (port 4001)
+npm run server
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# 2) In another terminal, start the frontend dev server (port 3000)
+npm start
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Open http://localhost:3000 — `/api` requests are proxied to the backend
+automatically.
 
-### `npm run eject`
+### Production build preview
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+npm run build
+npm run preview   # serves build/ on port 3001 with /api proxied to :4001
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## API overview
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | service status |
+| GET | `/api/products` | full catalog (seeded from `server/data/products.json`) |
+| GET | `/api/products/:id` | single product |
+| GET | `/api/categories` | category counts |
+| POST | `/api/auth/register` | create account → JWT |
+| POST | `/api/auth/login` | sign in → JWT |
+| GET | `/api/auth/me` | current user |
+| POST/GET | `/api/orders` | create order / list my orders |
+| GET/PATCH | `/api/orders/:orderNo` | fetch order / update status (cancel) |
+| POST/GET | `/api/returns` | create return / list mine |
+| POST/GET | `/api/payments` | log payment attempt / list history |
+| GET/PUT | `/api/cart` | read / replace my cart |
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Signed-in requests send `Authorization: Bearer <jwt>`; guests are identified by
+an `x-guest-id` header (generated per browser).
 
-## Learn More
+## Deployment
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+`main` holds the source; `gh-pages` holds the production build (GitHub Pages
+subpath `/ShoppingHub` is already configured via `homepage` + router
+`basename`).
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+> Demo payments are simulated — no real money moves. To take real payments,
+> wire Razorpay/Stripe via a server-side integration.

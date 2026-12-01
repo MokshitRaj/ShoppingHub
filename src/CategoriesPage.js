@@ -1,8 +1,8 @@
 import React from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { products } from './products';
 import ProductCard from './productcard';
 import { categoryThemes } from './ProductMedia';
+import { useCatalog } from './CatalogContext';
 import { ArrowRightIcon } from './Icons';
 
 const categories = ['smartphone', 'electronics', 'clothes', 'kitchen', 'sports', 'other'];
@@ -10,6 +10,7 @@ const categories = ['smartphone', 'electronics', 'clothes', 'kitchen', 'sports',
 function CategoriesPage() {
   const { name } = useParams();
   const navigate = useNavigate();
+  const { products } = useCatalog();
 
   /* ---- All categories overview ---- */
   if (!name) {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import { useCart } from './CartContext';
+import { useAuth } from './AuthContext';
 import {
   SearchIcon,
   UserIcon,
@@ -32,6 +33,7 @@ function Layout() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const { cartItems } = useCart();
+  const { user } = useAuth();
 
   // Show the floating "back to top" button after scrolling a bit
   useEffect(() => {
@@ -87,7 +89,9 @@ function Layout() {
           <div className="header-actions">
             <Link to="/signin" className="header-action">
               <UserIcon size={19} />
-              <span className="action-label">Sign In</span>
+              <span className="action-label">
+                {user ? `Hi, ${user.name.split(' ')[0]}` : 'Sign In'}
+              </span>
             </Link>
 
             <div style={{ position: 'relative' }}>

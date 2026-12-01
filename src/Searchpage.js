@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { products } from './products';
 import ProductCard from './productcard';
+import { useCatalog } from './CatalogContext';
 
 const categories = ['all', 'clothes', 'electronics', 'smartphone', 'kitchen', 'sports', 'other'];
 
@@ -15,13 +15,13 @@ const priceOptions = [
 
 function SearchPage() {
   const { query } = useParams();
+  const { products } = useCatalog();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedPrice, setSelectedPrice] = useState('all');
 
   const suggested = useMemo(
     () => [...products].sort(() => Math.random() - 0.5).slice(0, 6),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [products]
   );
 
   let results = products.filter(

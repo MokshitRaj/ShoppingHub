@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { orderService } from './api';
 import {
   ChevronDownIcon,
   RotateIcon,
@@ -34,42 +35,58 @@ const stages = ['Confirmed', 'Processing', 'Shipped', 'Delivered'];
 
 function OrderStatus() {
   const navigate = useNavigate();
-  const [orders, setOrders] = useState([]);
+  const [orders, setOrders] = useState(null); // null = still loading
   const [expandedOrder, setExpandedOrder] = useState(null);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [confirmingCancel, setConfirmingCancel] = useState(null);
 
+  // Load my orders from the backend (guest or signed-in)
   useEffect(() => {
-    const savedOrders = JSON.parse(localStorage.getItem('orders')) || [];
-    setOrders(savedOrders);
+    let alive = true;
+    orderService
+      .list()
+      .then((rows) => {
+        if (alive) setOrders(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => {
+        if (alive) setOrders([]);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const persistOrders = (next) => {
-    setOrders(next);
-    localStorage.setItem('orders', JSON.stringify(next));
-  };
-
-  const cancelOrder = (orderId) => {
-    persistOrders(orders.map((o) => (o.orderId === orderId ? { ...o, status: 'Cancelled' } : o)));
+  const cancelOrder = async (orderId) => {
     setConfirmingCancel(null);
+    // optimistic update, then persist through the API
+    setOrders((prev) =>
+      (prev || []).map((o) => (o.orderId === orderId ? { ...o, status: 'Cancelled' } : o))
+    );
+    try {
+      await orderService.updateStatus(orderId, 'Cancelled');
+    } catch {
+      /* fallback path handled inside the service */
+    }
   };
 
   /* ---------- stats ---------- */
   const stats = useMemo(() => {
-    const active = orders.filter((o) => ['Confirmed', 'Processing', 'Shipped'].includes(o.status));
-    const delivered = orders.filter((o) => o.status === 'Delivered');
-    const spent = orders
+    const list = orders || [];
+    const active = list.filter((o) => ['Confirmed', 'Processing', 'Shipped'].includes(o.status));
+    const delivered = list.filter((o) => o.status === 'Delivered');
+    const spent = list
       .filter((o) => o.status !== 'Cancelled')
       .reduce((sum, o) => sum + o.totalPrice, 0);
-    return { total: orders.length, active: active.length, delivered: delivered.length, spent };
+    return { total: list.length, active: active.length, delivered: delivered.length, spent };
   }, [orders]);
 
   /* ---------- filters ---------- */
   const counts = useMemo(() => {
-    const map = { all: orders.length };
+    const list = orders || [];
+    const map = { all: list.length };
     ['Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].forEach((s) => {
-      map[s] = orders.filter((o) => o.status === s).length;
+      map[s] = list.filter((o) => o.status === s).length;
     });
     return map;
   }, [orders]);
@@ -79,8 +96,9 @@ function OrderStatus() {
   );
 
   const visibleOrders = useMemo(() => {
+    const list = orders || [];
     const q = search.trim().toLowerCase();
-    return orders.filter((o) => {
+    return list.filter((o) => {
       const statusOk = filter === 'all' || o.status === filter;
       const searchOk =
         !q ||
@@ -90,7 +108,21 @@ function OrderStatus() {
     });
   }, [orders, filter, search]);
 
-  /* ---------- empty states ---------- */
+  /* ---------- loading ---------- */
+  if (orders === null) {
+    return (
+      <main className="page">
+        <div className="container-page" style={{ maxWidth: 980 }}>
+          <div className="card-panel empty-state">
+            <div className="gw-spinner" style={{ marginBottom: 14 }} />
+            <h3>Loading your orders…</h3>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  /* ---------- empty state ---------- */
   if (orders.length === 0) {
     return (
       <main className="page">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { products } from './products';
+import { useCatalog } from './CatalogContext';
+import { orderService, paymentService } from './api';
 import { useCart } from './CartContext';
 import ProductMedia from './ProductMedia';
 import {
@@ -48,6 +49,7 @@ const WRONG_UPI_PIN = '0000';
 function Checkout() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { products } = useCatalog();
   const { cartItems, totalPrice } = useCart();
 
   const [step, setStep] = useState('details'); // 'details' | 'pay'
@@ -147,27 +149,13 @@ function Checkout() {
   };
 
   const logPaymentAttempt = (status, { txnId, reason, instrument }) => {
-    try {
-      const ledger = JSON.parse(localStorage.getItem('payments')) || [];
-      ledger.push({
-        txnId: txnId || null,
-        method: methodLabel,
-        instrument,
-        amount: orderTotal,
-        status,
-        reason: reason || null,
-        date: new Date().toLocaleDateString(),
-        time: new Date().toLocaleTimeString(),
-      });
-      localStorage.setItem('payments', JSON.stringify(ledger));
-    } catch {
-      /* ledger is best-effort */
-    }
+    paymentService
+      .log({ txnId: txnId || null, method: methodLabel, instrument, amount: orderTotal, status, reason: reason || null })
+      .catch(() => {});
   };
 
-  const finalizeOrder = ({ paymentStatus, transactionId, instrument }) => {
+  const finalizeOrder = async ({ paymentStatus, transactionId, instrument }) => {
     const order = {
-      orderId: Math.floor(Math.random() * 1000000),
       productId: id,
       items: items.map(({ id: itemId, title, price, qty }) => ({ id: itemId, title, price, qty })),
       productName: orderName,
@@ -185,11 +173,8 @@ function Checkout() {
       estimatedDelivery: '3-5 business days',
     };
 
-    const existingOrders = JSON.parse(localStorage.getItem('orders')) || [];
-    existingOrders.push(order);
-    localStorage.setItem('orders', JSON.stringify(existingOrders));
-
-    navigate(`/order-confirmation/${order.orderId}`, { state: { order } });
+    const saved = await orderService.create(order);
+    navigate(`/order-confirmation/${saved.orderId}`, { state: { order: saved } });
   };
 
   const succeedPayment = (instrument) => {

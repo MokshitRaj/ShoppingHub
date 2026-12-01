@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { products } from './products';
 import ProductMedia, { categoryThemes } from './ProductMedia';
+import { useCatalog } from './CatalogContext';
 import { useCart } from './CartContext';
 import {
   StarIcon,
@@ -17,6 +17,7 @@ const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 function ProductDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { products } = useCatalog();
   const [pincode, setPincode] = useState('');
   const [pinMsg, setPinMsg] = useState('');
   const [pinOk, setPinOk] = useState(null);

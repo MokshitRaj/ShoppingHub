@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { orderService, returnService } from './api';
 import { CheckCircleIcon, InfoIcon, RotateIcon, ArrowLeftIcon } from './Icons';
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
@@ -18,6 +19,7 @@ function Returns() {
   const navigate = useNavigate();
   const { orderId } = useParams();
   const [order, setOrder] = useState(null);
+  const [notFound, setNotFound] = useState(false);
   const [returnReason, setReturnReason] = useState('');
   const [comments, setComments] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,9 +28,18 @@ function Returns() {
   const [returned, setReturned] = useState(null);
 
   useEffect(() => {
-    const orders = JSON.parse(localStorage.getItem('orders')) || [];
-    const foundOrder = orders.find((o) => o.orderId === parseInt(orderId, 10));
-    setOrder(foundOrder);
+    let alive = true;
+    orderService
+      .get(orderId)
+      .then((found) => {
+        if (alive) setOrder(found);
+      })
+      .catch(() => {
+        if (alive) setNotFound(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, [orderId]);
 
   const validateForm = () => {
@@ -49,31 +60,28 @@ function Returns() {
 
     setLoading(true);
 
-    setTimeout(() => {
-      const returnRequest = {
-        returnId: Math.floor(Math.random() * 1000000),
-        orderId,
-        productName: order.productName,
+    const reasonLabel = returnReasons.find((r) => r.value === returnReason)?.label;
+
+    // Save the return request through the API
+    returnService
+      .create({
+        orderId: Number(orderId),
         reason: returnReason,
+        reasonLabel,
         comments: comments.trim(),
-        requestDate: new Date().toLocaleDateString(),
-        requestTime: new Date().toLocaleTimeString(),
-        status: 'Requested',
-        pickupDate: '3-5 business days',
-      };
-
-      const existingReturns = JSON.parse(localStorage.getItem('returns')) || [];
-      existingReturns.push(returnRequest);
-      localStorage.setItem('returns', JSON.stringify(existingReturns));
-
-      const reasonLabel = returnReasons.find((r) => r.value === returnReason)?.label;
-      setReturned({ ...returnRequest, reasonLabel });
-      setLoading(false);
-      setSubmitted(true);
-    }, 1500);
+      })
+      .then((created) => {
+        setReturned({ ...created, reasonLabel: created.reason || reasonLabel });
+        setLoading(false);
+        setSubmitted(true);
+      })
+      .catch((err) => {
+        setLoading(false);
+        setErrors(err.message || 'Could not submit the return request. Please try again.');
+      });
   };
 
-  if (!order) {
+  if (notFound) {
     return (
       <main className="page">
         <div className="container-page">
@@ -81,6 +89,19 @@ function Returns() {
             <h3>Order not found</h3>
             <p>We could not find this order, so a return cannot be initiated.</p>
             <Link to="/order-status" className="btn-brand">View My Orders</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (!order) {
+    return (
+      <main className="page">
+        <div className="container-page">
+          <div className="card-panel empty-state">
+            <div className="gw-spinner" style={{ marginBottom: 14 }} />
+            <h3>Loading order details…</h3>
           </div>
         </div>
       </main>

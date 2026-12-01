@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { products } from "./products";
+import { useCatalog } from "./CatalogContext";
 import { ArrowRightIcon } from "./Icons";
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -15,25 +15,31 @@ const itemDefs = [
   { icon: "🧒", tag: "Kids Fashion", productId: 19, bg: "#fffbea", color: "#b45309" },
 ];
 
-const items = itemDefs
-  .map((def) => {
-    const product = products.find((p) => p.id === def.productId);
-    return product ? { ...def, product } : null;
-  })
-  .filter(Boolean);
-
 export default function VerticalTicker() {
   const navigate = useNavigate();
+  const { products } = useCatalog();
   const [current, setCurrent] = useState(0);
 
+  const items = useMemo(
+    () =>
+      itemDefs
+        .map((def) => {
+          const product = products.find((p) => p.id === def.productId);
+          return product ? { ...def, product } : null;
+        })
+        .filter(Boolean),
+    [products]
+  );
+
   useEffect(() => {
+    if (items.length === 0) return undefined;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % items.length);
     }, 3600);
     return () => clearInterval(timer);
-  }, []);
+  }, [items.length]);
 
-  const item = items[current];
+  const item = items.length > 0 ? items[current % items.length] : null;
 
   const openProduct = () => {
     if (item) navigate(`/product/${item.product.id}`);

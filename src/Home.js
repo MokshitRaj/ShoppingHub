@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import ProductCard from './productcard';
 import BannerCarousel from './BannerCarousel';
 import VerticalTicker from './VerticalTicker';
-import { products } from './products';
+import { useCatalog } from './CatalogContext';
 import { categoryThemes } from './ProductMedia';
 import {
   ArrowRightIcon,
@@ -15,8 +15,6 @@ import {
   TagIcon,
   CheckIcon,
 } from './Icons';
-
-const shufflePicks = () => [...products].sort(() => Math.random() - 0.5).slice(0, 8);
 
 const quickCats = ['smartphone', 'electronics', 'clothes', 'kitchen', 'sports', 'other'];
 
@@ -47,9 +45,17 @@ function SectionHead({ title, sub, linkTo, right }) {
 function Home() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [suggested, setSuggested] = useState(shufflePicks);
+  const { products } = useCatalog();
+  const [shuffleSeed, setShuffleSeed] = useState(0);
   const [countdown, setCountdown] = useState('00:00:00');
   const [promoCopied, setPromoCopied] = useState(false);
+
+  // Suggestions reshuffle when the catalog loads or the user refreshes
+  const suggested = useMemo(
+    () => [...products].sort(() => Math.random() - 0.5).slice(0, 8),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [products, shuffleSeed] // shuffleSeed intentionally re-randomizes
+  );
 
   // Scroll to section anchors (e.g. /#deals from the Offers menu)
   useEffect(() => {
@@ -91,28 +97,28 @@ function Home() {
 
   const dealProducts = useMemo(
     () => [...products].sort((a, b) => b.discount - a.discount).slice(0, 10),
-    []
+    [products]
   );
   const clothingProducts = useMemo(
     () => products.filter((p) => p.category === 'clothes').slice(0, 10),
-    []
+    [products]
   );
   const electronicsProducts = useMemo(
     () => products.filter((p) => p.category === 'electronics').slice(0, 10),
-    []
+    [products]
   );
   const smartphoneProducts = useMemo(
     () => products.filter((p) => p.category === 'smartphone').slice(0, 10),
-    []
+    [products]
   );
   const festivalProducts = useMemo(
     () => [...products].sort((a, b) => b.rating - a.rating).slice(0, 10),
-    []
+    [products]
   );
   const saleProducts = useMemo(
     () =>
       products.filter((p) => p.category === 'kitchen' || p.category === 'sports').slice(0, 10),
-    []
+    [products]
   );
 
   const sections = [
@@ -222,7 +228,7 @@ function Home() {
               <button
                 type="button"
                 className="btn-outline btn-sm"
-                onClick={() => setSuggested(shufflePicks())}
+                onClick={() => setShuffleSeed((s) => s + 1)}
               >
                 <RotateIcon size={14} /> Refresh picks
               </button>

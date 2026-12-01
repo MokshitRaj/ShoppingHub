@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { orderService } from './api';
 import {
   CheckCircleIcon,
   InfoIcon,
@@ -23,21 +24,46 @@ function OrderConfirmation() {
   const navigate = useNavigate();
   const { orderId } = useParams();
   const [order, setOrder] = useState(null);
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
-    const orders = JSON.parse(localStorage.getItem('orders')) || [];
-    const foundOrder = orders.find((o) => o.orderId === parseInt(orderId, 10));
-    setOrder(foundOrder);
+    let alive = true;
+    setOrder(null);
+    setMissing(false);
+    orderService
+      .get(orderId)
+      .then((found) => {
+        if (alive) setOrder(found);
+      })
+      .catch(() => {
+        if (alive) setMissing(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, [orderId]);
+
+  if (missing) {
+    return (
+      <main className="page">
+        <div className="container-page">
+          <div className="card-panel empty-state">
+            <h3>Order not found</h3>
+            <p>We could not find this order in your account.</p>
+            <Link to="/order-status" className="btn-brand">View My Orders</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (!order) {
     return (
       <main className="page">
         <div className="container-page">
           <div className="card-panel empty-state">
-            <h3>Order not found</h3>
-            <p>We could not find this order. It may have been placed in a different session.</p>
-            <Link to="/" className="btn-brand">Continue Shopping</Link>
+            <div className="gw-spinner" style={{ marginBottom: 14 }} />
+            <h3>Confirming your order…</h3>
           </div>
         </div>
       </main>

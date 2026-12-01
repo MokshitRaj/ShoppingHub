@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { products } from "./products";
+import { useCatalog } from "./CatalogContext";
 import { ArrowRightIcon } from "./Icons";
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -34,27 +34,32 @@ const slideDefs = [
   },
 ];
 
-const slides = slideDefs
-  .map((def) => {
-    const product = products.find((p) => p.id === def.productId);
-    return product ? { ...def, product } : null;
-  })
-  .filter(Boolean);
-
 export default function BannerCarousel() {
   const navigate = useNavigate();
+  const { products } = useCatalog();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  const slides = useMemo(
+    () =>
+      slideDefs
+        .map((def) => {
+          const product = products.find((p) => p.id === def.productId);
+          return product ? { ...def, product } : null;
+        })
+        .filter(Boolean),
+    [products]
+  );
+
   useEffect(() => {
-    if (paused) return undefined;
+    if (paused || slides.length === 0) return undefined;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, slides.length]);
 
-  const slide = slides[current];
+  const slide = slides.length > 0 ? slides[current % slides.length] : null;
 
   const openProduct = () => {
     if (slide && slide.product) navigate(`/product/${slide.product.id}`);
