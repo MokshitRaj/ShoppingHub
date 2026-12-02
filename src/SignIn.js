@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { CartIcon, ArrowLeftIcon, UserIcon, ArrowRightIcon, HubLogoIcon } from './Icons';
+import { CartIcon, ArrowLeftIcon, UserIcon, ArrowRightIcon } from './Icons';
 
 function SignIn() {
   const navigate = useNavigate();
@@ -107,7 +107,7 @@ function SignIn() {
         <div className="auth-wrap">
           <div className="card-panel auth-card">
             <div className="auth-brand">
-              <div className="logo-mark"><HubLogoIcon size={24} /></div>
+              <div className="logo-mark"><CartIcon size={24} /></div>
               <h1>{isLogin ? 'Welcome back' : 'Create your account'}</h1>
               <p>
                 {isLogin

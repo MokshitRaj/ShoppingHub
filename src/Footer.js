@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FacebookIcon, InstagramIcon, TwitterIcon, YoutubeIcon, HubLogoIcon } from './Icons';
+import { CartIcon, FacebookIcon, InstagramIcon, TwitterIcon, YoutubeIcon } from './Icons';
 
 const columns = [
   {
@@ -49,7 +49,7 @@ function Footer() {
       <div className="footer-top">
         <div>
           <div className="footer-logo">
-            <span className="logo-mark"><HubLogoIcon size={18} /></span>
+            <span className="logo-mark"><CartIcon size={18} /></span>
             Shopping<span style={{ color: 'var(--accent)' }}>Hub</span>
           </div>
           <p className="footer-blurb">

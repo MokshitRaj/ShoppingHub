@@ -249,7 +249,7 @@ textarea.input { resize: vertical; }
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #f59e0b, #f97316);
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
   display: flex;
   align-items: center;
   justify-content: center;

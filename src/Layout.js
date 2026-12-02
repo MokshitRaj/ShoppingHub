@@ -11,10 +11,9 @@ import {
   TruckIcon,
   RotateIcon,
   ChevronDownIcon,
-  ZapIcon,
   XIcon,
   ArrowUpIcon,
-  HubLogoIcon,
+  ZapIcon,
 } from './Icons';
 
 const navItems = [
@@ -69,7 +68,7 @@ function Layout() {
       <header className="site-header">
         <div className="header-inner">
           <Link to="/" className="logo" aria-label="ShoppingHub home">
-            <span className="logo-mark"><HubLogoIcon size={19} /></span>
+            <span className="logo-mark"><CartIcon size={19} /></span>
             <span>Shopping<span className="logo-accent">Hub</span></span>
           </Link>
 

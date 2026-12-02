@@ -13,7 +13,7 @@ import {
   LockIcon,
   XIcon,
   InfoIcon,
-  HubLogoIcon,
+  CartIcon,
 } from './Icons';
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
@@ -626,7 +626,7 @@ function Checkout() {
           <div className="gateway-card">
             <div className="gw-brand">
               <span className="logo-mark" style={{ width: 30, height: 30 }}>
-                <HubLogoIcon size={16} />
+                <CartIcon size={15} />
               </span>
               ShoppingHub Pay
             </div>

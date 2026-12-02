@@ -1,29 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ShoppingHub logo">
   <defs>
-    <linearGradient id="hub-glow" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="hub-amber" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f59e0b"/>
-      <stop offset="1" stop-color="#f97316"/>
-    </linearGradient>
-    <linearGradient id="hub-bolt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e3a5f"/>
-      <stop offset="1" stop-color="#0e1c2e"/>
+      <stop offset="1" stop-color="#fbbf24"/>
     </linearGradient>
   </defs>
-
-  <!-- Tile: amber → vivid orange with gloss + inner frame -->
-  <rect width="128" height="128" rx="30" fill="url(#hub-glow)"/>
-  <ellipse cx="44" cy="24" rx="48" ry="22" fill="#ffffff" opacity="0.13"/>
-  <rect x="4.5" y="4.5" width="119" height="119" rx="26" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
-
-  <!-- Soft shadow under the bag -->
-  <ellipse cx="64" cy="107" rx="30" ry="4.5" fill="#0e1c2e" opacity="0.18"/>
-
-  <!-- Shopping bag -->
-  <rect x="36" y="48" width="56" height="52" rx="11" fill="#ffffff"/>
-  <path d="M50 48 v-6 a14 14 0 0 1 28 0 v6" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
-
-  <!-- Lightning bolt: deals ⚡ -->
-  <g transform="translate(44.8 54.8) scale(1.6)">
-    <path d="M13 2 L3 14 h9 l-1 8 L21 10 h-9 l1-8 Z" fill="url(#hub-bolt)"/>
+  <!-- Amber rounded tile (matches the site header logo mark) -->
+  <rect width="128" height="128" rx="30" fill="url(#hub-amber)"/>
+  <!-- Navy shopping cart -->
+  <g transform="translate(30 30) scale(2.8333)" fill="none" stroke="#0e1c2e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="19.2" r="2" fill="#0e1c2e" stroke="none"/>
+    <circle cx="17" cy="19.2" r="2" fill="#0e1c2e" stroke="none"/>
+    <path d="M3 4h2.2l2.5 11.5a2 2 0 0 0 2 1.6h7.3a2 2 0 0 0 2-1.6L20.6 8H6.4"/>
   </g>
 </svg>
