@@ -179,6 +179,16 @@ export function respond(message, products, context) {
     return { text: 'Feeling lucky? Here are my picks for you 🎲', items: picks };
   }
 
+  /* Budget Bazaar */
+  if (/\bbasket\b|budget bazaar|build me (a|one)|what.*(can|should) i (get|buy) with/.test(text)) {
+    const { max } = extractBudget(text);
+    const amt = max || 2000;
+    return {
+      text: `Opening Budget Bazaar with ${formatPrice(amt)} 🧺 — I'll pack the best-value basket for you. Swap anything you don't like!`,
+      route: `/budget/${amt}`,
+    };
+  }
+
   /* gifts */
   const giftMatch = text.match(/(?:gift|present|buy for|get for)[^.]*?\b(mom|mother|wife|dad|father|husband|friend|girlfriend|boyfriend|kids|sister|brother)\b/) ||
     text.match(/\b(mom|mother|wife|dad|father|husband|girlfriend|boyfriend)\b.*(?:gift|present)/);

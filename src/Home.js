@@ -14,6 +14,7 @@ import {
   ClockIcon,
   TagIcon,
   CheckIcon,
+  ZapIcon,
 } from './Icons';
 
 const quickCats = ['smartphone', 'electronics', 'clothes', 'kitchen', 'sports', 'other'];
@@ -174,6 +175,21 @@ function Home() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Budget Bazaar — signature feature */}
+        <div className="bazaar-hero">
+          <div className="bazaar-hero__text">
+            <h3>🧺 Budget Bazaar</h3>
+            <p>
+              Got ₹2,000? Our smart basket packs the best-value mix across
+              categories — don't like an item? Swap it. One click adds everything
+              to your cart.
+            </p>
+          </div>
+          <Link to="/budget" className="btn-accent btn-lg">
+            <ZapIcon size={16} /> Try Budget Bazaar <ArrowRightIcon size={15} />
+          </Link>
         </div>
 
         {/* Deal of the Day — live countdown + promo code */}

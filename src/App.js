@@ -15,6 +15,7 @@ import Checkout from './Checkout';
 import OrderConfirmation from './OrderConfirmation';
 import OrderStatus from './OrderStatus';
 import Return from './Return';
+import BudgetBazaar from './BudgetBazaar';
 
 function App() {
   return (
@@ -38,6 +39,8 @@ function App() {
                 />
                 <Route path="order-status" element={<OrderStatus />} />
                 <Route path="returns/:orderId" element={<Return />} />
+                <Route path="budget" element={<BudgetBazaar />} />
+                <Route path="budget/:amount" element={<BudgetBazaar />} />
               </Route>
             </Routes>
           </BrowserRouter>

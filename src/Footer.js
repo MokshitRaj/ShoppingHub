@@ -11,6 +11,7 @@ const columns = [
       { label: 'Electronics', to: '/category/electronics' },
       { label: 'Home & Kitchen', to: '/category/kitchen' },
       { label: 'Sports', to: '/category/sports' },
+      { label: 'Budget Bazaar', to: '/budget' },
       { label: 'All Categories', to: '/categories' },
     ],
   },

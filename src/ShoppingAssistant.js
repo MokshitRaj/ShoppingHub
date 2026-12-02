@@ -15,6 +15,7 @@ const QUICK_CHIPS = [
   'Best rated products',
   'Phones under ₹20,000',
   'Deals over 60% off',
+  'Build a basket under ₹2,000',
   'Gift for mom under ₹1,500',
   'Surprise me',
 ];
