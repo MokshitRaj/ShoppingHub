@@ -5,7 +5,6 @@ import { useCart } from './CartContext';
 import { buildBasket, basketStats } from './basket';
 import ProductMedia, { categoryThemes } from './ProductMedia';
 import {
-  ArrowRightIcon,
   CheckIcon,
   RotateIcon,
   ZapIcon,
