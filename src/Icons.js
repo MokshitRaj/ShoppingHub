@@ -123,6 +123,16 @@ export const ZapIcon = (p) => (
   <Svg {...p} filled><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z" /></Svg>
 );
 
+export const ChatIcon = (p) => (
+  <Svg {...p}>
+    <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+  </Svg>
+);
+
+export const SendIcon = (p) => (
+  <Svg {...p}><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></Svg>
+);
+
 export const LockIcon = (p) => (
   <Svg {...p}><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></Svg>
 );

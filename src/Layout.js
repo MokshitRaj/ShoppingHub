@@ -3,6 +3,7 @@ import { Outlet, Link, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import { useCart } from './CartContext';
 import { useAuth } from './AuthContext';
+import ShoppingAssistant from './ShoppingAssistant';
 import {
   SearchIcon,
   UserIcon,
@@ -229,6 +230,9 @@ function Layout() {
       >
         <ArrowUpIcon size={20} />
       </button>
+
+      {/* Hub AI — shopping assistant (on every page) */}
+      <ShoppingAssistant />
 
       <Footer />
     </div>
