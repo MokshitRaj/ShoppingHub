@@ -3,6 +3,7 @@ import { Outlet, Link, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import { useCart } from './CartContext';
 import { useAuth } from './AuthContext';
+import { useWishlist } from './WishlistContext';
 import ShoppingAssistant from './ShoppingAssistant';
 import {
   SearchIcon,
@@ -15,6 +16,7 @@ import {
   XIcon,
   ArrowUpIcon,
   ZapIcon,
+  HeartIcon,
 } from './Icons';
 
 const navItems = [
@@ -35,6 +37,7 @@ function Layout() {
   const [showTop, setShowTop] = useState(false);
   const { cartItems } = useCart();
   const { user } = useAuth();
+  const { wishlistCount } = useWishlist();
 
   // Show the floating "back to top" button after scrolling a bit
   useEffect(() => {
@@ -133,6 +136,16 @@ function Layout() {
               <span className="action-label">Cart</span>
               {cartItems.length > 0 && (
                 <span className="cart-badge">{cartItems.length}</span>
+              )}
+            </Link>
+
+            <Link to="/wishlist" className="header-action" aria-label="Wishlist">
+              <HeartIcon size={19} filled={wishlistCount > 0} />
+              <span className="action-label">Wishlist</span>
+              {wishlistCount > 0 && (
+                <span className="cart-badge" style={{ backgroundColor: '#e0245e', borderColor: 'var(--navy-900)' }}>
+                  {wishlistCount}
+                </span>
               )}
             </Link>
           </div>

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import ProductMedia, { categoryThemes } from './ProductMedia';
 import { useCatalog } from './CatalogContext';
 import { useCart } from './CartContext';
+import { useWishlist } from './WishlistContext';
+import { useToast } from './ToastContext';
 import {
   StarIcon,
   TagIcon,
@@ -10,6 +12,7 @@ import {
   TruckIcon,
   ShieldIcon,
   MapPinIcon,
+  HeartIcon,
 } from './Icons';
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
@@ -22,8 +25,34 @@ function ProductDetails() {
   const [pinMsg, setPinMsg] = useState('');
   const [pinOk, setPinOk] = useState(null);
   const { addToCart } = useCart();
+  const { inWishlist, toggleWishlist } = useWishlist();
+  const { toast } = useToast();
 
   const product = products.find((p) => p.id === parseInt(id, 10));
+
+  // Track recently viewed
+  useEffect(() => {
+    if (product) {
+      try {
+        const recent = JSON.parse(localStorage.getItem('sh_recent')) || [];
+        const updated = [product.id, ...recent.filter((rid) => rid !== product.id)].slice(0, 10);
+        localStorage.setItem('sh_recent', JSON.stringify(updated));
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [product]);
+
+  const handleAddToCart = () => {
+    addToCart(product);
+    toast(`${product.title} added to cart`, { icon: 'cart' });
+  };
+
+  const handleWishlist = () => {
+    const wasWished = inWishlist(product.id);
+    toggleWishlist(product);
+    toast(wasWished ? 'Removed from wishlist' : 'Saved to wishlist 💛', { icon: 'heart' });
+  };
 
   if (!product) {
     return (
@@ -132,7 +161,7 @@ function ProductDetails() {
               <button
                 type="button"
                 className="btn-outline-accent btn-lg"
-                onClick={() => addToCart(product)}
+                onClick={handleAddToCart}
               >
                 Add to Cart
               </button>
@@ -142,6 +171,14 @@ function ProductDetails() {
                 onClick={() => navigate(`/checkout/${product.id}`)}
               >
                 Buy Now
+              </button>
+              <button
+                type="button"
+                className={`btn-wishlist${inWishlist(product.id) ? ' active' : ''}`}
+                onClick={handleWishlist}
+              >
+                <HeartIcon filled={inWishlist(product.id)} size={17} />
+                {inWishlist(product.id) ? 'Saved' : 'Wishlist'}
               </button>
             </div>
           </div>

@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './index.css';
 import { AuthProvider } from './AuthContext';
 import { CatalogProvider } from './CatalogContext';
+import { ToastProvider } from './ToastContext';
+import { WishlistProvider } from './WishlistContext';
 import { CartProvider } from './CartContext';
 import Layout from './Layout';
 import Home from './Home';
@@ -16,13 +18,16 @@ import OrderConfirmation from './OrderConfirmation';
 import OrderStatus from './OrderStatus';
 import Return from './Return';
 import BudgetBazaar from './BudgetBazaar';
+import Wishlist from './Wishlist';
 
 function App() {
   return (
     <AuthProvider>
       <CatalogProvider>
-        <CartProvider>
-          <BrowserRouter basename={process.env.PUBLIC_URL || undefined}>
+        <ToastProvider>
+          <WishlistProvider>
+            <CartProvider>
+              <BrowserRouter basename={process.env.PUBLIC_URL || undefined}>
             <Routes>
               <Route path="/" element={<Layout />}>
                 <Route index element={<Home />} />
@@ -41,10 +46,13 @@ function App() {
                 <Route path="returns/:orderId" element={<Return />} />
                 <Route path="budget" element={<BudgetBazaar />} />
                 <Route path="budget/:amount" element={<BudgetBazaar />} />
+                <Route path="wishlist" element={<Wishlist />} />
               </Route>
             </Routes>
           </BrowserRouter>
-        </CartProvider>
+            </CartProvider>
+          </WishlistProvider>
+        </ToastProvider>
       </CatalogProvider>
     </AuthProvider>
   );

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { orderService } from './api';
+import Confetti from './Confetti';
 import {
   CheckCircleIcon,
   InfoIcon,
@@ -74,6 +75,7 @@ function OrderConfirmation() {
 
   return (
     <main className="page">
+      <Confetti />
       <div className="container-page" style={{ maxWidth: 820 }}>
         <div className="card-panel" style={{ overflow: 'hidden' }}>
           {/* Success hero */}
