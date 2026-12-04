@@ -248,7 +248,6 @@ export function respond(message, products, context) {
   if (worthMatch) {
     const target = findProduct(worthMatch[1], products);
     if (target) {
-      const valueRatio = (target.rating / (target.price / 1000)).toFixed(2);
       const verdict = target.rating >= 4.3 ? '**Yes, absolutely worth it!** ✅' : target.rating >= 3.8 ? '**Decent, but there might be better options.** 🤔' : "**I'd look at alternatives.** ⚠️";
       const pros = [];
       if (target.discount >= 50) pros.push(`${target.discount}% off — massive savings`);
