@@ -1,0 +1,28 @@
+{
+  "short_name": "ShoppingHub",
+  "name": "ShoppingHub — Online Shopping Store",
+  "description": "Shop smartphones, fashion, electronics, home & kitchen essentials and more with fast delivery and easy returns.",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0e1c2e",
+  "background_color": "#f4f6f9"
+}
