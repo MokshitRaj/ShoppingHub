@@ -2410,6 +2410,23 @@ textarea.input { resize: vertical; }
 
 .chat-chip:hover { border-color: var(--primary); color: var(--primary); }
 
+/* Follow-up chips — contextual suggestions */
+.chat-chips--followup {
+  background: #fffbea;
+  border-top: 1px solid #f2e3b3;
+}
+
+.chat-chips--followup .chat-chip {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  font-size: 11.5px;
+}
+
+.chat-chips--followup .chat-chip:hover {
+  background: #fff6dd;
+  border-color: var(--accent-dark);
+}
+
 /* Input row */
 .chat-input {
   display: flex;

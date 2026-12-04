@@ -8,15 +8,13 @@ import { CartIcon, ChatIcon, SendIcon, StarIcon, ArrowRightIcon } from './Icons'
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
-const INTRO =
-  "Hi! I'm Hub AI 🤖 — your shopping buddy. Ask me anything:\n• \"phones under ₹20,000\"\n• \"best rated kitchen products\"\n• \"deals over 60% off\"\n• \"gift for mom under ₹1,500\"\n• \"compare iPhone and Samsung S23\"\n• then say \"add the 2nd one to cart\"";
-
 const QUICK_CHIPS = [
-  'Best rated products',
+  "What's trending?",
   'Phones under ₹20,000',
-  'Deals over 60% off',
-  'Build a basket under ₹2,000',
+  'Deals over 70% off',
   'Gift for mom under ₹1,500',
+  'Premium headphones',
+  'Build a basket under ₹2,000',
   'Surprise me',
 ];
 
@@ -45,13 +43,13 @@ function ShoppingAssistant() {
   const { addToCart } = useCart();
 
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([{ from: 'bot', text: INTRO }]);
+  const [messages, setMessages] = useState([{ from: 'bot', text: `Hi! I'm Hub AI 🤖 — I know all ${products.length} products in this store. Ask me anything!` }]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const [lastItems, setLastItems] = useState([]);
+  const [followUps, setFollowUps] = useState(null);
   const bodyRef = useRef(null);
 
-  // Keep the latest message in view
   useEffect(() => {
     const el = bodyRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -64,13 +62,14 @@ function ShoppingAssistant() {
     setMessages((m) => [...m, { from: 'user', text: msg }]);
     setInput('');
     setTyping(true);
+    setFollowUps(null);
 
-    // A tiny delay makes the assistant feel alive
     setTimeout(() => {
       const res = respond(msg, products, { lastItems });
       setTyping(false);
 
       if (res.addToCart) addToCart(res.addToCart);
+      if (res.addToCartAll) res.addToCartAll.forEach((p) => addToCart(p));
       if (res.items) setLastItems(res.items);
 
       setMessages((m) => [
@@ -85,13 +84,15 @@ function ShoppingAssistant() {
         },
       ]);
 
+      if (res.followUps) setFollowUps(res.followUps);
+
       if (res.route) {
         setTimeout(() => {
           setOpen(false);
           navigate(res.route);
-        }, 800);
+        }, 900);
       }
-    }, 650);
+    }, 700);
   };
 
   const openProduct = (p) => {
@@ -123,14 +124,18 @@ function ShoppingAssistant() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <b>Hub AI</b>
               <span className="chat-head-sub">
-                <span className="online-dot" /> online — knows all 102 products
+                <span className="online-dot" /> online — knows all {products.length} products
               </span>
             </div>
             <button
               type="button"
               className="btn-ghost"
-              style={{ color: '#9fb0c6', padding: 4 }}
-              onClick={() => setMessages([{ from: 'bot', text: INTRO }])}
+              style={{ color: '#9fb0c6', padding: 4, fontSize: 12 }}
+              onClick={() => {
+                setMessages([{ from: 'bot', text: `Fresh start! Ask me anything about our ${products.length} products 🛍️` }]);
+                setLastItems([]);
+                setFollowUps(null);
+              }}
               aria-label="Clear chat"
             >
               Clear
@@ -149,12 +154,7 @@ function ShoppingAssistant() {
                   <div className="chat-results">
                     {m.items.map((p, j) => (
                       <div key={p.id} className="chat-item">
-                        <span
-                          className="chat-item-rank"
-                          aria-hidden="true"
-                        >
-                          {j + 1}
-                        </span>
+                        <span className="chat-item-rank" aria-hidden="true">{j + 1}</span>
                         <div
                           style={{ cursor: 'pointer', lineHeight: 0 }}
                           onClick={() => openProduct(p)}
@@ -168,15 +168,10 @@ function ShoppingAssistant() {
                             {p.title}
                           </b>
                           <span className="chat-item__meta">
-                            {formatPrice(p.price)} · {p.discount}% off · {p.rating}
-                            <StarIcon size={10} />
+                            {formatPrice(p.price)} · {p.discount}% off · {p.rating}<StarIcon size={10} />
                           </span>
                         </div>
-                        <button
-                          type="button"
-                          className="btn-brand btn-sm"
-                          onClick={() => addToCart(p)}
-                        >
+                        <button type="button" className="btn-brand btn-sm" onClick={() => addToCart(p)}>
                           <CartIcon size={12} /> Add
                         </button>
                       </div>
@@ -206,7 +201,7 @@ function ShoppingAssistant() {
                   </table>
                 )}
 
-                {/* links */}
+                {/* page links */}
                 {(m.route || m.searchRoute) && (
                   <div style={{ marginTop: 8, display: 'flex', gap: 10 }}>
                     {m.route && (
@@ -215,11 +210,7 @@ function ShoppingAssistant() {
                       </button>
                     )}
                     {m.searchRoute && (
-                      <button
-                        type="button"
-                        className="chat-link"
-                        onClick={() => { setOpen(false); navigate(m.searchRoute); }}
-                      >
+                      <button type="button" className="chat-link" onClick={() => { setOpen(false); navigate(m.searchRoute); }}>
                         See all results <ArrowRightIcon size={11} />
                       </button>
                     )}
@@ -235,14 +226,27 @@ function ShoppingAssistant() {
             )}
           </div>
 
-          {/* quick suggestions */}
-          <div className="chat-chips">
-            {QUICK_CHIPS.map((chip) => (
-              <button key={chip} type="button" className="chat-chip" onClick={() => send(chip)}>
-                {chip}
-              </button>
-            ))}
-          </div>
+          {/* contextual follow-up chips */}
+          {followUps && !typing && (
+            <div className="chat-chips chat-chips--followup">
+              {followUps.map((chip) => (
+                <button key={chip} type="button" className="chat-chip" onClick={() => send(chip)}>
+                  {chip}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* default quick chips when no follow-ups active */}
+          {(!followUps || typing) && (
+            <div className="chat-chips">
+              {QUICK_CHIPS.map((chip) => (
+                <button key={chip} type="button" className="chat-chip" onClick={() => send(chip)}>
+                  {chip}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* input */}
           <form
