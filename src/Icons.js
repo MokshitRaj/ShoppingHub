@@ -152,13 +152,13 @@ export const BagLogoIcon = ({ size = 20, ...props }) => (
   >
     {/* Handle */}
     <path
-      d="M8.5 10 V7.5 a3.5 3.5 0 0 1 7 0 V10"
+      d="M7 8.5 V5.5 a5 5 0 0 1 10 0 V8.5"
       stroke="#0e1c2e"
-      strokeWidth="1.8"
+      strokeWidth="2"
       strokeLinecap="round"
     />
-    {/* Bag body */}
-    <rect x="6.5" y="9.5" width="11" height="10" rx="2.5" fill="url(#bagMarkGrad)"/>
+    {/* Bag body — large, fills the viewBox */}
+    <rect x="4.5" y="7.5" width="15" height="15" rx="3.5" fill="url(#bagMarkGrad)"/>
     <defs>
       <linearGradient id="bagMarkGrad" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#fbbf24"/>
@@ -167,12 +167,12 @@ export const BagLogoIcon = ({ size = 20, ...props }) => (
     </defs>
     {/* Smile */}
     <path
-      d="M9 14.5 Q12 16.5 15 14.5"
+      d="M7.5 13 Q12 16.5 16.5 13"
       stroke="#ffffff"
-      strokeWidth="1.4"
+      strokeWidth="1.8"
       strokeLinecap="round"
     />
-    <circle cx="15" cy="14.5" r="0.8" fill="#ffffff"/>
+    <circle cx="16.5" cy="13" r="1" fill="#ffffff"/>
   </svg>
 );
 
