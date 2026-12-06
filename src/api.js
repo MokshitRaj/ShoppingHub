@@ -71,17 +71,89 @@ const writeLS = (key, value) => {
   }
 };
 
-/* ---------- Auth ---------- */
+/* ---------- Auth (API-first, localStorage fallback) ---------- */
+
+/* Local auth — used when the backend is unreachable (e.g., GitHub Pages) */
+const readLocalUsers = () => {
+  try {
+    return JSON.parse(localStorage.getItem('sh_users')) || [];
+  } catch {
+    return [];
+  }
+};
+
+const writeLocalUsers = (users) => {
+  try {
+    localStorage.setItem('sh_users', JSON.stringify(users));
+  } catch {
+    /* storage blocked */
+  }
+};
+
+/* Simple hash for demo (real backend uses bcrypt) */
+const demoHash = (str) => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  }
+  return `demo_${h}`;
+};
+
+const isApiUnavailable = (err) =>
+  err && (err.status === 405 || err.status === 404 || err.status === 0 || !err.status);
 
 export const authService = {
   async register(name, email, password) {
-    return request('/api/auth/register', { method: 'POST', body: { name, email, password } });
+    try {
+      return await request('/api/auth/register', { method: 'POST', body: { name, email, password } });
+    } catch (err) {
+      if (!isApiUnavailable(err)) throw err;
+
+      // localStorage fallback
+      const users = readLocalUsers();
+      const lower = String(email).toLowerCase();
+      if (users.some((u) => u.email === lower)) {
+        throw new Error('An account with this email already exists. Try signing in.');
+      }
+      const user = { id: Date.now(), name: String(name).trim(), email: lower, hash: demoHash(password) };
+      users.push(user);
+      writeLocalUsers(users);
+      return { token: `local_${user.id}`, user: { id: user.id, name: user.name, email: user.email } };
+    }
   },
+
   async login(email, password) {
-    return request('/api/auth/login', { method: 'POST', body: { email, password } });
+    try {
+      return await request('/api/auth/login', { method: 'POST', body: { email, password } });
+    } catch (err) {
+      if (!isApiUnavailable(err)) throw err;
+
+      // localStorage fallback
+      const users = readLocalUsers();
+      const lower = String(email).toLowerCase();
+      const found = users.find((u) => u.email === lower);
+      if (!found || found.hash !== demoHash(password)) {
+        throw new Error('Incorrect email or password.');
+      }
+      return { token: `local_${found.id}`, user: { id: found.id, name: found.name, email: found.email } };
+    }
   },
+
   async me() {
-    return request('/api/auth/me');
+    try {
+      return await request('/api/auth/me');
+    } catch (err) {
+      if (!isApiUnavailable(err)) throw err;
+
+      // localStorage fallback — check for a local token
+      const token = getToken();
+      if (token && token.startsWith('local_')) {
+        const userId = Number(token.replace('local_', ''));
+        const found = readLocalUsers().find((u) => u.id === userId);
+        if (found) return { user: { id: found.id, name: found.name, email: found.email } };
+      }
+      throw err;
+    }
   },
 };
 
