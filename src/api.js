@@ -5,8 +5,8 @@
  * site keeps working even without the backend running (e.g. on GitHub Pages).
  */
 
-/* Set this to your Render API URL after deploying (e.g., 'https://shoppinghub-api.onrender.com') */
-const RENDER_API_URL = '';
+/* Your Render API URL */
+const RENDER_API_URL = 'https://shoppinghub-74t7.onrender.com';
 
 const API_BASE =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
