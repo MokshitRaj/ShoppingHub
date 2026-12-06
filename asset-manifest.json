@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/ShoppingHub/static/css/main.953a6538.css",
+    "main.js": "/ShoppingHub/static/js/main.a4306da5.js",
+    "static/js/453.76b1bfe5.chunk.js": "/ShoppingHub/static/js/453.76b1bfe5.chunk.js",
+    "index.html": "/ShoppingHub/index.html",
+    "main.953a6538.css.map": "/ShoppingHub/static/css/main.953a6538.css.map",
+    "main.a4306da5.js.map": "/ShoppingHub/static/js/main.a4306da5.js.map",
+    "453.76b1bfe5.chunk.js.map": "/ShoppingHub/static/js/453.76b1bfe5.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.953a6538.css",
+    "static/js/main.a4306da5.js"
+  ]
+}
