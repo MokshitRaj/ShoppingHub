@@ -118,8 +118,8 @@ function ShoppingAssistant() {
       {open && (
         <div className="assistant-panel" role="dialog" aria-label="Hub AI chat">
           <div className="chat-head">
-            <span className="logo-mark" style={{ width: 30, height: 30 }}>
-              <BagLogoIcon size={16} />
+            <span className="logo-mark" style={{ width: 36, height: 36 }}>
+              <BagLogoIcon size={19} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <b>Hub AI</b>

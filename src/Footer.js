@@ -50,7 +50,7 @@ function Footer() {
       <div className="footer-top">
         <div>
           <div className="footer-logo">
-            <span className="logo-mark"><BagLogoIcon size={18} /></span>
+            <span className="logo-mark"><BagLogoIcon size={22} /></span>
             Shopping<span style={{ color: 'var(--accent)' }}>Hub</span>
           </div>
           <p className="footer-blurb">

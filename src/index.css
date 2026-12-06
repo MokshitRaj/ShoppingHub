@@ -237,7 +237,7 @@ textarea.input { resize: vertical; }
   align-items: center;
   gap: 10px;
   color: #fff;
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -246,9 +246,9 @@ textarea.input { resize: vertical; }
 .logo:hover { color: #fff; }
 
 .logo-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #0e1c2e, #16273f);
   display: flex;
   align-items: center;
@@ -1342,7 +1342,7 @@ textarea.input { resize: vertical; }
 
 .auth-brand { text-align: center; margin-bottom: 22px; }
 
-.auth-brand .logo-mark { width: 46px; height: 46px; border-radius: 14px; margin: 0 auto 12px; }
+.auth-brand .logo-mark { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 14px; }
 
 .auth-brand h1 { font-size: 20px; font-weight: 800; }
 .auth-brand p { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
@@ -1391,7 +1391,7 @@ textarea.input { resize: vertical; }
   gap: 30px;
 }
 
-.footer-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 19px; font-weight: 800; margin-bottom: 12px; }
+.footer-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 22px; font-weight: 800; margin-bottom: 12px; }
 
 .footer-blurb { font-size: 13px; line-height: 1.7; color: #93a2b5; max-width: 270px; }
 
@@ -1503,7 +1503,8 @@ textarea.input { resize: vertical; }
   .header-search { order: 3; flex-basis: 100%; }
   .header-actions { margin-left: auto; }
   .header-action span.action-label { display: none; }
-  .logo { font-size: 19px; }
+  .logo { font-size: 21px; }
+  .logo-mark { width: 38px; height: 38px; }
 
   .container-page { padding: 18px 16px 40px; }
 

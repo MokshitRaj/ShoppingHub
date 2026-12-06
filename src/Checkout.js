@@ -625,8 +625,8 @@ function Checkout() {
         <div className="gateway-overlay" role="dialog" aria-modal="true" aria-label="Payment window">
           <div className="gateway-card">
             <div className="gw-brand">
-              <span className="logo-mark" style={{ width: 30, height: 30 }}>
-                <BagLogoIcon size={16} />
+              <span className="logo-mark" style={{ width: 36, height: 36 }}>
+                <BagLogoIcon size={19} />
               </span>
               ShoppingHub Pay
             </div>

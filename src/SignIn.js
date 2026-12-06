@@ -107,7 +107,7 @@ function SignIn() {
         <div className="auth-wrap">
           <div className="card-panel auth-card">
             <div className="auth-brand">
-              <div className="logo-mark"><BagLogoIcon size={24} /></div>
+              <div className="logo-mark"><BagLogoIcon size={30} /></div>
               <h1>{isLogin ? 'Welcome back' : 'Create your account'}</h1>
               <p>
                 {isLogin
