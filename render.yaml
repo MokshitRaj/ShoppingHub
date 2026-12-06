@@ -1,0 +1,16 @@
+# Render deployment configuration
+# After deploying, you get a public API URL like: https://shoppinghub-api.onrender.com
+
+services:
+  - type: web
+    name: shoppinghub-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4001

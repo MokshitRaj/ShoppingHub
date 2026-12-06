@@ -5,6 +5,14 @@
  * site keeps working even without the backend running (e.g. on GitHub Pages).
  */
 
+/* Set this to your Render API URL after deploying (e.g., 'https://shoppinghub-api.onrender.com') */
+const RENDER_API_URL = '';
+
+const API_BASE =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? '' /* relative — dev proxy handles it */
+    : RENDER_API_URL || ''; /* Render URL (set after deploying) — empty = localStorage fallback */
+
 const LS_KEYS = {
   orders: 'orders',
   returns: 'returns',
@@ -33,7 +41,7 @@ function authHeaders() {
 }
 
 async function request(path, { method = 'GET', body } = {}) {
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers: authHeaders(),
     body: body ? JSON.stringify(body) : undefined,

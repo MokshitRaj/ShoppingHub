@@ -1,8 +1,20 @@
 /* ShoppingHub API — Express + SQLite backend. */
 const express = require('express');
+const cors = require('cors');
 const { identity } = require('./auth');
 
 const app = express();
+
+/* CORS — allows the frontend (GitHub Pages, localhost, etc.) to call this API */
+app.use(cors({
+  origin: [
+    'https://mokshitraj.github.io',
+    'http://localhost:3000',
+    'http://localhost:3001',
+  ],
+  credentials: true,
+}));
+
 app.use(express.json({ limit: '1mb' }));
 
 /* Every request gets an identity: signed-in user (JWT) and/or guest id. */
@@ -31,7 +43,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on the server.' });
 });
 
-const PORT = process.env.PORT || 4001;
-app.listen(PORT, () => {
+const PORT = process.env.PORT || 4001;app.listen(PORT, () => {
   console.log(`ShoppingHub API listening on http://localhost:${PORT}`);
 });
