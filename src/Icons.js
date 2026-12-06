@@ -139,6 +139,43 @@ export const HeartIcon = ({ filled = false, ...props }) => (
   </Svg>
 );
 
+/* ---------- Shopping Bag brand mark (matches the favicon) ---------- */
+
+export const BagLogoIcon = ({ size = 20, ...props }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    {...props}
+  >
+    {/* Handle */}
+    <path
+      d="M8.5 10 V7.5 a3.5 3.5 0 0 1 7 0 V10"
+      stroke="#0e1c2e"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    {/* Bag body */}
+    <rect x="6.5" y="9.5" width="11" height="10" rx="2.5" fill="url(#bagMarkGrad)"/>
+    <defs>
+      <linearGradient id="bagMarkGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fbbf24"/>
+        <stop offset="1" stop-color="#f59e0b"/>
+      </linearGradient>
+    </defs>
+    {/* Smile */}
+    <path
+      d="M9 14.5 Q12 16.5 15 14.5"
+      stroke="#ffffff"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+    <circle cx="15" cy="14.5" r="0.8" fill="#ffffff"/>
+  </svg>
+);
+
 export const LockIcon = (p) => (
   <Svg {...p}><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></Svg>
 );

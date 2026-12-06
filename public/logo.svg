@@ -1,16 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ShoppingHub logo">
   <defs>
-    <linearGradient id="hub-amber" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f59e0b"/>
-      <stop offset="1" stop-color="#fbbf24"/>
+    <!-- Bag body gradient: vibrant amber to deep orange -->
+    <linearGradient id="bagGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="0.6" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#ea8c0a"/>
     </linearGradient>
+
+    <!-- Handle gradient: navy depth -->
+    <linearGradient id="handleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16273f"/>
+      <stop offset="1" stop-color="#0e1c2e"/>
+    </linearGradient>
+
+    <!-- Soft inner glow -->
+    <radialGradient id="innerGlow" cx="0.35" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- Amber rounded tile (matches the site header logo mark) -->
-  <rect width="128" height="128" rx="30" fill="url(#hub-amber)"/>
-  <!-- Navy shopping cart -->
-  <g transform="translate(30 30) scale(2.8333)" fill="none" stroke="#0e1c2e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="9" cy="19.2" r="2" fill="#0e1c2e" stroke="none"/>
-    <circle cx="17" cy="19.2" r="2" fill="#0e1c2e" stroke="none"/>
-    <path d="M3 4h2.2l2.5 11.5a2 2 0 0 0 2 1.6h7.3a2 2 0 0 0 2-1.6L20.6 8H6.4"/>
-  </g>
+
+  <!-- Navy tile background (app-icon feel) -->
+  <rect width="128" height="128" rx="32" fill="#0e1c2e"/>
+
+  <!-- Subtle inner frame -->
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- Soft shadow under bag -->
+  <ellipse cx="64" cy="104" rx="28" ry="4" fill="#000000" opacity="0.3"/>
+
+  <!-- Bag handle: smooth arc in navy -->
+  <path
+    d="M46 52 V42 a18 18 0 0 1 36 0 V52"
+    fill="none"
+    stroke="url(#handleGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+
+  <!-- Bag body: rounded rect in amber-orange gradient -->
+  <rect x="38" y="50" width="52" height="54" rx="10" fill="url(#bagGrad)"/>
+
+  <!-- Gloss highlight on bag -->
+  <rect x="38" y="50" width="52" height="54" rx="10" fill="url(#innerGlow)"/>
+
+  <!-- White smile arc inside bag (like Amazon's) -->
+  <path
+    d="M48 76 Q64 88 80 76"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity="0.95"
+  />
+
+  <!-- Small white dot at smile end (arrow tip) -->
+  <circle cx="80" cy="76" r="3" fill="#ffffff" opacity="0.95"/>
+
+  <!-- Price tag accent (top-right of bag) -->
+  <path
+    d="M82 46 l8 -8 a4 4 0 0 1 5.5 0 l2 2 a4 4 0 0 1 0 5.5 l-8 8 z"
+    fill="#fbbf24"
+    stroke="#0e1c2e"
+    stroke-width="1.5"
+  />
+  <circle cx="86" cy="42" r="1.5" fill="#0e1c2e"/>
 </svg>

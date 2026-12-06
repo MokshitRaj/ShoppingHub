@@ -249,12 +249,13 @@ textarea.input { resize: vertical; }
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  background: linear-gradient(135deg, #0e1c2e, #16273f);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--navy-900);
   flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .logo-accent { color: var(--accent); }

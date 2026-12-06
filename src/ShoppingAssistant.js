@@ -4,7 +4,7 @@ import { useCatalog } from './CatalogContext';
 import { useCart } from './CartContext';
 import { respond } from './assistant';
 import ProductMedia from './ProductMedia';
-import { CartIcon, ChatIcon, SendIcon, StarIcon, ArrowRightIcon } from './Icons';
+import { CartIcon, ChatIcon, SendIcon, StarIcon, ArrowRightIcon, BagLogoIcon } from './Icons';
 
 const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
@@ -119,7 +119,7 @@ function ShoppingAssistant() {
         <div className="assistant-panel" role="dialog" aria-label="Hub AI chat">
           <div className="chat-head">
             <span className="logo-mark" style={{ width: 30, height: 30 }}>
-              <CartIcon size={16} />
+              <BagLogoIcon size={16} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <b>Hub AI</b>
